@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>À qui le fun fact?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    --ground:#0c0e13;
+    --ink:#eef1f6;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:var(--mono);
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  img{max-width:100%}
+  [hidden]{display:none!important}
+
+  .app{height:100dvh}
+
+  /* ---------- PICKER ---------- */
+  .grid{
+    height:100%;
+    display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;
+    gap:8px;padding:8px;
+  }
+  .tile{
+    position:relative;border:none;border-radius:16px;cursor:pointer;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:16px;gap:2px;overflow:hidden;
+    font-family:var(--display);
+    transition:transform .09s ease;
+    isolation:isolate;
+  }
+  .tile::before{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%,rgba(0,0,0,.14));
+  }
+  .tile:active{transform:scale(.97)}
+  .tile:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+  .tile .name{font-weight:800;font-size:clamp(30px,9vw,54px);line-height:.92;letter-spacing:-.02em}
+  .tile .role{
+    font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;opacity:.74;
+  }
+
+  /* ---------- FLOOD ---------- */
+  .flood{
+    position:fixed;inset:0;z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;cursor:pointer;text-align:center;padding:24px;
+    animation:pop .18s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+  .flood .fname{font-family:var(--display);font-weight:800;font-size:clamp(60px,22vw,150px);line-height:.9;letter-spacing:-.03em}
+  .flood .frole{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:.74}
+  .flood .change{
+    position:absolute;bottom:max(22px,env(safe-area-inset-bottom));
+    font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;
+  }
+  @media (prefers-reduced-motion:reduce){.flood{animation:none}.tile{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="flood" id="flood" hidden>
+  <div class="fname" id="fname"></div>
+  <div class="frole" id="frole"></div>
+  <div class="change">Toucher pour changer</div>
+</div>
+
+<script>
+  /* ---- MODIFIER ICI : prénoms, rôles, couleurs ---- */
+  const LEADERS = [
+    { name:"Alexandrine", role:"Finances",   color:"#f4772e" }, // orange
+    { name:"Cyrille",     role:"Présidence", color:"#e11d33" }, // rouge
+    { name:"Nathaniel",   role:"Fondateur",  color:"#e957a8" }, // rose
+    { name:"Nezar",       role:"Logistique", color:"#17306b" }, // marine
+    { name:"Rana",        role:"Talents",    color:"#2fa84f" }, // vert
+    { name:"Ulysse",      role:"Social",     color:"#12b6cc" }, // cyan
+    { name:"Yves",        role:"Marketing",  color:"#8250c4" }, // mauve
+    { name:"Zachary",     role:"Projets",    color:"#f2c018" }, // jaune
+  ];
+
+  // noir ou blanc selon la luminosité de la couleur
+  function inkFor(hex){
+    const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    return (0.299*r+0.587*g+0.114*b) > 150 ? "#111318" : "#ffffff";
+  }
+
+  const grid=document.getElementById("grid");
+  const app=document.getElementById("app");
+  const flood=document.getElementById("flood");
+  const fname=document.getElementById("fname"), frole=document.getElementById("frole");
+
+  LEADERS.forEach(L=>{
+    const ink=inkFor(L.color);
+    const b=document.createElement("button");
+    b.className="tile";
+    b.style.background=L.color;
+    b.style.color=ink;
+    b.innerHTML=`<span class="name">${L.name}</span><span class="role">${L.role}</span>`;
+    b.addEventListener("click",()=>showFlood(L,ink));
+    grid.appendChild(b);
+  });
+
+  function showFlood(L,ink){
+    flood.style.background=L.color;
+    flood.style.color=ink;
+    fname.textContent=L.name;
+    frole.textContent=L.role;
+    app.hidden=true;
+    flood.hidden=false;
+  }
+  function toPicker(){ flood.hidden=true; app.hidden=false; }
+  flood.addEventListener("click",toPicker);
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!flood.hidden) toPicker(); });
+</script>
+</body>
+</html>
