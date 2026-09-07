@@ -1,6 +1,6 @@
 # Fishy 🐟
 
-Jeu de bluff sur téléphone — l'activité de présentation des projets du **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval). Adaptation maison de *Sounds Fishy*.
+Jeu de bluff — l'activité de présentation des projets du **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval). Adaptation maison de *Sounds Fishy*.
 
 **Page en ligne : https://ulyssegagne.github.io/cia-fishy/**
 
@@ -8,19 +8,87 @@ Jeu de bluff sur téléphone — l'activité de présentation des projets du **S
 
 ---
 
-## Le jeu
+## Les règles
 
-On joue par tables de **5, 6 ou 7**. Chaque partie = **9 tours**, un par projet du CIA. À chaque tour, les téléphones distribuent trois rôles :
+Un jeu de bluff : un joueur dans le noir doit démasquer les menteurs.
 
-- **🧐 IGNORANT** — dans le noir. Il lit la question à voix haute (« Qu'est-ce que le projet *NavFlow*? »), écoute les réponses, puis élimine les menteurs un par un.
-- **🤓 HONNÊTE** — un seul par tour. Son écran lui souffle la vraie réponse; il la **reformule de mémoire**, sans lire.
-- **🥸 MENTEUR** — tous les autres. Ils font comme s'ils lisaient la vraie réponse… qu'ils inventent de façon crédible, sans se faire démasquer.
+### Rôles
 
-**Points :** un menteur marque si l'IGNORANT élimine l'HONNÊTE alors que lui est encore en jeu. L'IGNORANT vise à démasquer tous les menteurs. L'HONNÊTE ne marque pas. Le score est **par téléphone**, affiché après chaque tour — et à la fin du tour, **la vraie description du projet apparaît pour tout le monde**.
+- **IGNORANT 🧐** — ne connaît pas la réponse.
+- **HONNÊTE 🤓** — connaît la vraie réponse.
+- **MENTEUR 🥸** — invente une fausse réponse. (il y en a plusieurs)
 
-Les rôles tournent de façon **déterministe** : chaque téléphone calcule le sien tout seul à partir du nombre de joueurs, de son numéro et du tour. L'IGNORANT passe de 1 → 2 → 3… et chaque personne est garantie d'être HONNÊTE au moins une fois par fenêtre de N+1 tours — impossible à prédire d'un coup d'œil.
+### But
 
-Le téléphone ne fait que **l'écran de rôle** : pas de compte, pas de serveur, aucune donnée. Tout roule localement, même hors ligne une fois la page chargée. La partie en cours se sauvegarde sur l'appareil (reprise automatique).
+Le joueur IGNORANT doit identifier les MENTEURS.
+
+### Tour de jeu
+
+Les rôles sont assignés aléatoirement. Le joueur IGNORANT 🧐 lit la question.
+
+Tous les autres joueurs donnent une réponse :
+
+- Le joueur HONNÊTE 🤓 lit la réponse.
+- Les joueurs MENTEURS 🥸🥸 inventent une réponse.
+
+Le joueur IGNORANT 🧐 élimine les joueurs, un à la fois :
+
+- S'il élimine tous les MENTEURS 🥸🥸, il gagne 1 point.
+- S'il élimine le joueur HONNÊTE 🤓, tous les MENTEURS 🥸🥸 encore en jeu gagnent 1 point.
+
+On passe au tour suivant. Les rôles sont réassignés à chaque tour.
+
+### Exemple de tour
+
+**Tour 1 — l'HONNÊTE survit**
+
+Le joueur IGNORANT 🧐 lit la question : « Quel est le slogan du Club? »
+
+Tous les autres joueurs donnent une réponse :
+
+- « Faut que t'ailles du fun! »
+- « En route vers demain! »
+- « L'IA à ta portée! »
+
+Le joueur IGNORANT 🧐 élimine les joueurs, un à la fois :
+
+- Il élimine « En route vers demain! » → MENTEUR 🥸. Bien vu.
+- Il élimine « L'IA à ta portée! » → MENTEUR 🥸. Bien vu.
+- Il a éliminé tous les MENTEURS 🥸🥸 : l'IGNORANT gagne 1 point.
+
+**Tour 2 — l'HONNÊTE tombe à mi-chemin**
+
+Le joueur IGNORANT 🧐 lit la question : « Combien de cours d'IA faut-il pour rejoindre un projet? »
+
+Tous les autres joueurs donnent une réponse :
+
+- « Au moins un cours d'intro. »
+- « Aucun. »
+- « Les deux cours obligatoires. »
+
+Le joueur IGNORANT 🧐 élimine les joueurs, un à la fois :
+
+- Il élimine « Les deux cours obligatoires » → MENTEUR 🥸. Bien vu.
+- Il élimine « Aucun » → HONNÊTE 🤓. Raté!
+- Le MENTEUR 🥸 encore en jeu gagne 1 point.
+
+### Fin de partie
+
+Le plus de points l'emporte.
+
+---
+
+## Sur le téléphone
+
+Page statique, locale, aucune base de données. Les rôles et les questions sont bakés selon (nb de joueurs, no du joueur, no du tour) — chaque téléphone calcule le sien, sans serveur.
+
+Écran d'accueil → combien de joueurs → ton numéro → à chaque tour, ton téléphone affiche ton rôle :
+
+- **IGNORANT 🧐** : voit la question.
+- **HONNÊTE 🤓** : voit la réponse (à reformuler de mémoire).
+- **MENTEUR 🥸** : voit un faux texte — à lui d'inventer une réponse.
+
+Bouton « As-tu marqué? » → points → tour suivant → score final. Le score est **par téléphone**, et à la fin de chaque tour **la vraie description du projet apparaît pour tout le monde**. Une partie = les **9 projets** du CIA (9 tours).
 
 ## Modifier les projets
 
@@ -38,7 +106,7 @@ const PROJECTS = [
 - `answer` = la version courte que l'HONNÊTE dit dans ses mots.
 - `reveal` = la vraie description, affichée à tous quand le tour se termine.
 
-L'ordre des projets = l'ordre des tours. Il y a **9 projets = 9 tours** (`TOTAL_ROUNDS`). Change le texte, pousse sur `main`, et GitHub Pages se met à jour tout seul.
+L'ordre des projets = l'ordre des tours (`TOTAL_ROUNDS` = 9). Change le texte, pousse sur `main`, et GitHub Pages se met à jour tout seul.
 
 > ⚠️ L'URL ci-dessus dépend du nom du dépôt. S'il est **renommé** ou **transféré**, l'URL change — et tout code QR qui l'encode doit être **régénéré**.
 
