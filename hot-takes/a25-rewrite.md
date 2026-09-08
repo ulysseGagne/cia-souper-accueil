@@ -21,7 +21,7 @@ Ci-dessous : chaque question A25, **AVANT → APRÈS → pourquoi c'est mieux**.
 ## 2. « Quel est ton "AI tool" préféré? Et les autres que tu utilises? »
 
 - **AVANT** — un sondage. Échange de faits (« ChatGPT, pis Copilot »). Zéro émotion, zéro toi.
-- **APRÈS** *(FMK)* — **« 🔥 Smash · 💍 Marie · ☠️ Tue : Clippy · ChatGPT · le prof qui interdit l'IA. »**
+- **APRÈS** *(FMK)* — **« Smash · Marry · Kill : Clippy · ChatGPT · le prof qui interdit l'IA. »**
 - **POURQUOI** — même info (tes outils), mais transformée en reveal de **tribalisme de marque**. La curveball (Clippy, le prof) casse le réflexe et force un vrai classement à défendre. « Tu *maries* le prof?! » lance la discussion.
 
 ---

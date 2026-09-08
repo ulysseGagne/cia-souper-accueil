@@ -144,9 +144,9 @@ Même format à chaque fois — `Red flag 🚩` · `Green flag 🟢` — on chan
 
 > L'axe doit être absurde pour que le classement ne se lise jamais comme une insulte. La **défense tribale** (« comment ça mon bac est en C?! ») est le reveal.
 
-### ⭐ Ton bac dans une **apocalypse de zombies** : quel tier?
-- **Tap :** `S` `A` `B` `C` `D` `F`
-- *Ce que ça révèle :* fierté et identité de programme, autodérision, esprit de gang — l'orgueil de faculté sort en 2 secondes, et tout le monde défend le sien.
+### ⭐ Quel bac survit à l'**apocalypse de zombies**? (classe-les tous)
+- **Glisse :** chaque bac dans un tier, de `S` à `F` (glisser-déposer, ou tape le bac pis tape le tier).
+- *Ce que ça révèle :* fierté et identité de programme, autodérision, esprit de gang — l'orgueil de faculté sort en 2 secondes, et tout le monde défend le sien (« comment ça mon bac est en C?! »).
 
 ### Tier list des modèles d'IA (ChatGPT · Claude · Gemini · Llama)
 - **Tap :** un tier par modèle
@@ -162,24 +162,24 @@ Même format à chaque fois — `Red flag 🚩` · `Green flag 🟢` — on chan
 
 ---
 
-## 7. FMK — assigne 3 cibles (version polie : 🔥 Smash · 💍 Marie · ☠️ Tue)
+## 7. FMK — glisse 3 cibles dans Smash / Marry / Kill (version PG de « Fuck Marry Kill »)
 
 > Piège signalé par l'owner : un roster évident donne des réponses identiques. On **fabrique du spread** avec une curveball, et on mise tout sur le *pourquoi*.
 
 ### ⭐ Clippy · ChatGPT · le prof qui interdit l'IA
-- **Tap :** 🔥 / 💍 / ☠️ sur chacun
+- **Place :** Smash / Marry / Kill (glisse chaque cible dans sa case)
 - *Ce que ça révèle :* la curveball (Clippy = nostalgie, le prof = autorité) casse le réflexe et force un vrai classement. Marier le prof qui interdit l'IA? Là ça devient intéressant.
 
 ### Ton IDE · Stack Overflow · ton rubber duck 🦆
-- **Tap :** 🔥 / 💍 / ☠️
+- **Place :** Smash / Marry / Kill
 - *Ce que ça révèle :* de quel outil elle est le plus *amoureuse*, avec quoi elle passe vraiment ses nuits.
 
 ### Siri · Alexa · le chatbot du service à la clientèle
-- **Tap :** 🔥 / 💍 / ☠️
+- **Place :** Smash / Marry / Kill
 - *Ce que ça révèle :* ses frustrations avec l'IA « plate » du quotidien — le ☠️ sort tout seul et fait rire.
 
 ### Un stage payé plate · un projet non payé de rêve · l'université à vie
-- **Tap :** 🔥 / 💍 / ☠️
+- **Place :** Smash / Marry / Kill
 - *Ce que ça révèle :* ses priorités réelles argent / passion / confort, déguisées en jeu.
 
 ---
