@@ -162,24 +162,24 @@ Même format à chaque fois — `Red flag 🚩` · `Green flag 🟢` — on chan
 
 ---
 
-## 7. FMK — glisse 3 cibles dans Smash / Marry / Kill (version PG de « Fuck Marry Kill »)
+## 7. DATE / MARRY / KILL — glisse chaque cible dans une case (version PG de « Fuck Marry Kill »)
 
 > Piège signalé par l'owner : un roster évident donne des réponses identiques. On **fabrique du spread** avec une curveball, et on mise tout sur le *pourquoi*.
 
 ### ⭐ Clippy · ChatGPT · le prof qui interdit l'IA
-- **Place :** Smash / Marry / Kill (glisse chaque cible dans sa case)
+- **Place :** Date / Marry / Kill (glisse chaque cible dans sa case)
 - *Ce que ça révèle :* la curveball (Clippy = nostalgie, le prof = autorité) casse le réflexe et force un vrai classement. Marier le prof qui interdit l'IA? Là ça devient intéressant.
 
 ### Ton IDE · Stack Overflow · ton rubber duck 🦆
-- **Place :** Smash / Marry / Kill
+- **Place :** Date / Marry / Kill
 - *Ce que ça révèle :* de quel outil elle est le plus *amoureuse*, avec quoi elle passe vraiment ses nuits.
 
 ### Siri · Alexa · le chatbot du service à la clientèle
-- **Place :** Smash / Marry / Kill
+- **Place :** Date / Marry / Kill
 - *Ce que ça révèle :* ses frustrations avec l'IA « plate » du quotidien — le ☠️ sort tout seul et fait rire.
 
 ### Un stage payé plate · un projet non payé de rêve · l'université à vie
-- **Place :** Smash / Marry / Kill
+- **Place :** Date / Marry / Kill
 - *Ce que ça révèle :* ses priorités réelles argent / passion / confort, déguisées en jeu.
 
 ---

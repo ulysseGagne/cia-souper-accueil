@@ -10,7 +10,7 @@
 
 ## Le jeu
 
-Les membres se présentent… en se **jugeant** un peu. Chaque ronde, **un** format viral prend tout l'écran — *this or that*, *smash or pass*, *would you rather*, *tier list*, *FMK*, *spectrum*… — et **c'est le format la vedette**. Presque zéro écriture : tu **tapes**, tu **swipes**, tu **glisses**. Ta réponse s'affiche ensuite en **gros et en couleur**, assez pour se lire de l'autre bord de la table.
+Les membres se présentent… en se **jugeant** un peu. Chaque ronde, **un** format viral prend tout l'écran — *this or that*, *smash or pass*, *would you rather*, *tier list*, *date · marry · kill*, *spectrum*… — et **c'est le format la vedette**. Presque zéro écriture : tu **tapes**, tu **swipes**, tu **glisses**. Ta réponse s'affiche ensuite en **gros et en couleur**, assez pour se lire de l'autre bord de la table.
 
 Chaque format a son **monde de couleur** et sa **mécanique** à lui, pour que la soirée ne donne jamais l'impression de refaire deux fois le même jeu : l'écran se coupe en deux, une carte se swipe façon Tinder, on glisse des items dans une tier list, on place un curseur sur un spectre…
 
@@ -46,7 +46,7 @@ Au moins une question de chaque, bakées dans l'app (le reste de la banque est d
 | Overrated / underrated | verdict tamponné | *Le « prompt engineering ».* |
 | Would you rather | 2 gros choix + « ou » | *Coder sans Internet, ou sans IA?* |
 | Tier list | **glisser-déposer** (ou tap) dans S→F | *Quel bac survit à l'apocalypse zombie?* |
-| FMK | **glisser** les 3 cibles dans Smash / Marry / Kill | *Clippy · ChatGPT · le prof qui interdit l'IA* |
+| Date · Marry · Kill | **glisser** les 3 cibles dans les 3 cases | *Clippy · ChatGPT · le prof qui interdit l'IA* |
 | Spectrum | curseur **vertical** cranté | *Technosolutionniste ↕ catastrophiste* |
 | We're so back / it's over | 2 gros choix | *Le marché de l'emploi en info dans 5 ans.* |
 
@@ -73,7 +73,7 @@ const QUESTIONS = [
 - **`bg` / `dark`** : le fond de l'écran (dégradé ou couleur CSS) et si l'encre doit être **claire** (`dark:true`, fond sombre) ou **foncée** (`dark:false`). Le bouton « Suivant » s'ajuste tout seul pour rester lisible.
 - **`plabel`** : l'étiquette utilisée dans le profil final (ligne « plabel → réponse »).
 - **`options`** (`split`/`pick`/`rate`/`wyr`/`binary`) : chaque choix a un `label` et une `color` (hex) — c'est cette couleur qui inonde l'écran à la réponse. `pick` ajoute `emoji` + `desc`; `wyr`/`binary` ajoutent une `sub` (sous-ligne). *(`flag` n'a pas d'`options` : c'est toujours red/green.)*
-- **`tier`** : `items` = les trucs à classer (on les glisse dans S→F). **`fmk`** : `targets` = les 3 cibles (Smash / Marry / Kill). **`spectrum`** : `poles` (2) + `zones` (les crans, du haut vers le bas). **`text`** : une réponse de 3 mots max (`placeholder`, `color`).
+- **`tier`** : `items` = les trucs à classer (on les glisse dans S→F). **`fmk`** : `targets` = les 3 cibles (Date / Marry / Kill). **`spectrum`** : `poles` (2) + `zones` (les crans, du haut vers le bas). **`text`** : une réponse de 3 mots max (`placeholder`, `color`).
 
 Les bacs (`BACS`), les années (`ANNEES`), les tiers (`TIERS`) et les verdicts (`FMK`) sont dans des constantes juste au-dessus, même idée. Change le texte, pousse sur `main`, et GitHub Pages se met à jour tout seul.
 
@@ -81,4 +81,4 @@ Les bacs (`BACS`), les années (`ANNEES`), les tiers (`TIERS`) et les verdicts (
 
 ## Technique
 
-Page statique (HTML/CSS/JS), **un seul fichier**, zéro dépendance sauf les polices Google (Bricolage Grotesque, IBM Plex Mono — les mêmes que les frères). **Identité propre** : thème clair et chaud (papier crème, dégradés de feu), chaque format dans son monde de couleur — pas le thème sombre de Fishy. Tout l'état (personnage, réponses, position) vit dans `localStorage` sous une clé versionnée (`cia-hottakes-v2`), enveloppé dans des `try/catch` — si le stockage est bloqué, le jeu reste jouable, sans la sauvegarde. Mobile-first, `100dvh`, encoches (*safe-area*) respectées, gros boutons, glisser-déposer et swipe au pointeur (marchent au doigt comme à la souris), utilisable d'une main dans une salle bruyante, `prefers-reduced-motion` honoré. Aucun analytics, aucun tracker, aucune donnée personnelle ne quitte le téléphone. Hébergée sur GitHub Pages depuis `main`.
+Page statique (HTML/CSS/JS), **un seul fichier**, zéro dépendance sauf les polices Google (Bricolage Grotesque, IBM Plex Mono — les mêmes que les frères). **Identité propre** : thème clair et chaud (papier crème, dégradés de feu), **iconographie maison en SVG** (piment, flamme… avec dégradés) plutôt que des emojis, chaque format dans son monde de couleur — pas le thème sombre de Fishy. Tout l'état (personnage, réponses, position) vit dans `localStorage` sous une clé versionnée (`cia-hottakes-v3`), enveloppé dans des `try/catch` — si le stockage est bloqué, le jeu reste jouable, sans la sauvegarde. Mobile-first, `100dvh`, encoches (*safe-area*) respectées, gros boutons, glisser-déposer et swipe au pointeur (marchent au doigt comme à la souris), utilisable d'une main dans une salle bruyante, `prefers-reduced-motion` honoré. Aucun analytics, aucun tracker, aucune donnée personnelle ne quitte le téléphone. Hébergée sur GitHub Pages depuis `main`.
