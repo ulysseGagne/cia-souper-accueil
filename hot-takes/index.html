@@ -167,10 +167,16 @@
   .hstack{display:flex;flex-direction:column;align-items:center;text-align:center}
   .wyr-title{position:absolute;z-index:2;left:50%;transform:translateX(-50%);
     top:calc(max(12px,env(safe-area-inset-top)) + 60px);background:#fff;color:#241309;border-radius:999px;padding:11px 22px;
-    box-shadow:0 8px 24px rgba(0,0,0,.22);font-family:var(--display);font-weight:800;font-size:clamp(19px,5.6vw,26px);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}
-  .wyr-vs{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);
+    box-shadow:0 8px 24px rgba(0,0,0,.22);font-family:var(--display);font-weight:800;font-size:clamp(19px,5.6vw,26px);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+  .wyr-vs{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
     width:clamp(58px,17vw,74px);height:clamp(58px,17vw,74px);border-radius:50%;background:#1b1108;color:#fff;
     display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:clamp(22px,7vw,30px);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  /* would you rather — deux moitiés séparées par une diagonale (les couleurs ne se touchent pas), glisser haut/bas */
+  .split.diag{--seam:50%}
+  .split.diag .half{position:absolute;inset:0;flex:none;flex-direction:column;transition:filter .14s ease}
+  .split.diag .half.top{justify-content:flex-start;padding-top:15vh;clip-path:polygon(0 0,100% 0,100% calc(var(--seam) - 5% - 6px),0 calc(var(--seam) + 5% - 6px))}
+  .split.diag .half.bot{justify-content:flex-end;padding-bottom:15vh;clip-path:polygon(0 calc(var(--seam) + 5% + 6px),100% calc(var(--seam) - 5% + 6px),100% 100%,0 100%)}
+  .split.diag .half.lit{filter:brightness(1.12)}
 
   /* ---- gros boutons (we're so back) ---- */
   .stack{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;justify-content:center}
@@ -192,26 +198,25 @@
   .fighter .fi-name{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1;position:relative}
   .fighter .fi-desc{font-family:var(--mono);font-weight:500;font-size:11px;line-height:1.35;opacity:.94;position:relative}
 
-  /* ---- SMASH OR PASS ---- */
-  .swipe-wrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;position:relative}
-  .swipe-card{width:min(82vw,340px);aspect-ratio:3/4;max-height:40vh;border-radius:26px;background:#fff;color:var(--ink);
-    box-shadow:0 22px 48px rgba(36,19,9,.22);border:1px solid var(--line);
+  /* ---- SMASH OR PASS (glisser seulement, aucun bouton) ---- */
+  .swipe-wrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
+  .swipe-guide{display:flex;justify-content:space-between;align-items:center;width:min(82vw,340px);
+    font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.02em}
+  .swipe-guide .pass{color:#6b9bff}.swipe-guide .smash{color:#ff6b88}
+  .swipe-card{width:min(82vw,340px);aspect-ratio:3/4;max-height:42vh;border-radius:26px;background:#fff;color:var(--ink);
+    box-shadow:0 22px 48px rgba(0,0,0,.34);border:1px solid var(--line);
     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:26px;
-    touch-action:none;will-change:transform;cursor:grab;user-select:none;position:relative;overflow:hidden;}
+    touch-action:none;will-change:transform;cursor:grab;user-select:none;position:relative;overflow:hidden;
+    animation:swipehint 3.6s ease .8s 2}
+  @keyframes swipehint{0%{transform:none}5%{transform:translateX(-15px) rotate(-2.6deg)}11%{transform:translateX(11px) rotate(1.9deg)}17%{transform:none}100%{transform:none}}
   .swipe-card:active{cursor:grabbing}
   .swipe-card .sc-icon{font-size:66px;line-height:1;color:var(--ink)}
   .swipe-card .sc-text{font-family:var(--display);font-weight:800;font-size:clamp(22px,6vw,28px);letter-spacing:-.01em;line-height:1.1}
   .swipe-stamp{position:absolute;top:22px;font-family:var(--display);font-weight:800;font-size:34px;letter-spacing:.02em;
     padding:6px 16px;border:4px solid;border-radius:12px;opacity:0;pointer-events:none}
-  .swipe-stamp.smash{left:20px;color:#ff2d55;border-color:#ff2d55;transform:rotate(-16deg)}
-  .swipe-stamp.pass{right:20px;color:#2f6bff;border-color:#2f6bff;transform:rotate(16deg)}
-  .swipe-btns{display:flex;gap:16px;width:min(90vw,420px)}
-  .swipe-btn{flex:1;border-radius:22px;padding:22px 12px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
-    font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.01em;box-shadow:0 14px 32px rgba(0,0,0,.24);transition:transform .09s ease}
-  .swipe-btn .ic{font-size:40px}
-  .swipe-btn:active{transform:scale(.95)}
-  .swipe-btn.smash{background:#ff2d55}.swipe-btn.pass{background:#2f6bff}
-  .swipe-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .swipe-stamp.smash{right:20px;color:#ff2d55;border-color:#ff2d55;transform:rotate(16deg)}
+  .swipe-stamp.pass{left:20px;color:#2f6bff;border-color:#2f6bff;transform:rotate(-16deg)}
+  .swipe-tip{font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.5;color:var(--sink)}
 
   /* ---- RED / GREEN FLAG ---- */
   .flags{display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;justify-content:center}
@@ -231,7 +236,7 @@
   .rate-btn{border-radius:24px;padding:30px;min-height:21vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;transition:transform .1s ease,filter .15s ease;box-shadow:0 16px 38px rgba(0,0,0,.24)}
   .rate-btn:active{transform:scale(.985)}
   .rate-btn:focus-visible{outline:4px solid currentColor;outline-offset:-8px}
-  .rate-btn .rb-label{font-family:var(--display);font-weight:800;font-size:clamp(30px,8.5vw,48px);letter-spacing:.01em;line-height:1;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.16)}
+  .rate-btn .rb-label{font-family:var(--display);font-weight:800;font-size:clamp(30px,8.5vw,48px);letter-spacing:.01em;line-height:1;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.4)}
 
   /* ---- SPECTRUM (vertical, dots) ---- */
   .spec{flex:1;min-height:0;display:flex;gap:24px;align-items:stretch;padding:12px 0 6px}
@@ -308,14 +313,15 @@
   .ans-fmk-band .afb-verdict .ic{font-size:24px}
   .ans-fmk-band .afb-target{font-family:var(--mono);font-weight:600;font-size:15px;text-align:right;line-height:1.2}
 
-  /* réponse spectrum : grande barre verticale, sobre */
-  .ans-spec{display:flex;gap:20px;align-items:stretch;width:100%;max-width:380px;height:56vh;max-height:440px;margin:2px 0}
-  .ans-spec .as-bar{width:60px;flex:none;border-radius:999px;position:relative}
-  .ans-spec .as-dot{position:absolute;left:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.55)}
-  .ans-spec .as-thumb{position:absolute;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.32)}
-  .ans-spec .as-side{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:left;gap:6px}
-  .ans-spec .as-side .as-live{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,46px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
-  .ans-spec .as-side .as-cap{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.72}
+  /* réponse spectrum : MÊME barre que la question, sur un panneau neutre —
+     l'écran prend la couleur choisie, mais le flood ne touche jamais la barre */
+  .spec-ans{padding-top:4px}
+  .spec-panel{width:100%;max-width:460px;flex:1;min-height:0;background:#e9ebf1;color:#241309;border-radius:26px;
+    padding:16px 10px 16px 14px;margin:6px 0 2px;box-shadow:0 16px 40px rgba(0,0,0,.24);display:flex}
+  .spec-panel .spec{flex:1;padding:0;gap:16px}
+  .spec-panel .spec-pole{min-width:0;gap:8px}
+  .spec-panel .sp-icon{font-size:24px}
+  .spec-panel .sp-label{font-size:14.5px;line-height:1.08;overflow-wrap:anywhere}
 
   /* =========================================================================
      PROFIL FINAL
@@ -326,8 +332,12 @@
     background:var(--fire);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.02em .12em}
   .profile{width:100%;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;
     background:#fff;border:1px solid var(--line-2);border-radius:16px;padding:18px 18px;margin:2px 0;
-    font-family:var(--mono);font-size:13.5px;line-height:1.62;color:var(--ink);max-height:40dvh;overflow-y:auto;user-select:all;-webkit-user-select:all;box-shadow:0 10px 26px rgba(36,19,9,.08);}
-  #copyBtn{min-width:min(340px,82vw)}
+    font-family:var(--mono);font-size:13.5px;line-height:1.62;color:var(--ink);max-height:40dvh;overflow-y:auto;user-select:all;-webkit-user-select:all;box-shadow:0 10px 26px rgba(36,19,9,.08);
+    scrollbar-width:thin;scrollbar-color:#ff7a1a transparent;}
+  .profile::-webkit-scrollbar{width:10px}
+  .profile::-webkit-scrollbar-track{background:transparent;margin:8px 0}
+  .profile::-webkit-scrollbar-thumb{background:var(--fire);border-radius:999px;border:2px solid #fff;background-clip:padding-box}
+  #copyBtn{min-width:min(340px,82vw);box-shadow:0 8px 20px rgba(180,74,20,.2)}
 
   /* =========================================================================
      RÉGLAGES
@@ -500,8 +510,8 @@ const QUESTIONS = [
     options:[ { key:"bouba", label:"Bouba", color:"#7c3aed", icon:"bouba" }, { key:"kiki", label:"Kiki", color:"#ffb300", icon:"kiki" } ],
   },
   {
-    id:"pourquoi-ici", format:"text", hero:"Pourquoi t'es ici, au juste?", plabel:"ici ce soir",
-    bg:"linear-gradient(155deg,#ff8a1a,#ff2d55 90%)", dark:true, placeholder:"en 3 mots…",
+    id:"pourquoi-ici", format:"text", hero:"Pourquoi es-tu ici ce soir?", plabel:"ici ce soir",
+    bg:"linear-gradient(155deg,#ff8a1a,#ff2d55 90%)", dark:true, placeholder:"1 à 3 mots…",
   },
   {
     id:"creature", format:"pick", hero:"Pick your fighter", prompt:"Quelle créature d'entraînement es-tu?",
@@ -526,16 +536,16 @@ const QUESTIONS = [
     id:"prompt-eng", format:"rate", hero:"Overrated / underrated", thing:"Le « prompt engineering »",
     plabel:"prompt engineering", bg:"linear-gradient(180deg,#1b1920,#141219)", dark:true,
     options:[
-      { key:"over", label:"Overrated",  grad:"linear-gradient(120deg,#ff3b3b,#ff7a1a 50%,#ffd23f)", ink:"#241309" },
+      { key:"over", label:"Overrated",  grad:"linear-gradient(120deg,#ff3b3b,#ff7a1a 50%,#ffd23f)", ink:"#ffffff" },
       { key:"under",label:"Underrated", grad:"linear-gradient(120deg,#37d67a,#3a8dff 52%,#b06bff)", ink:"#ffffff" },
     ],
   },
   {
     id:"sans-net-ia", format:"wyr", hero:"Would you rather", prompt:"Coder tout un projet…",
-    plabel:"coder tout un projet", dark:true,
+    plabel:"coder tout un projet", bg:"#ffffff", dark:true,
     options:[
-      { key:"net", label:"Sans Internet", sub:"pas de Stack Overflow, pas de doc", color:"#ff7a1a" },
-      { key:"ia",  label:"Sans IA",       sub:"pas de copilote, juste toi",        color:"#7c3aed" },
+      { key:"ia",  label:"Sans IA",       sub:"pas de copilote, juste toi",        color:"#0f9b8e" },
+      { key:"net", label:"Sans Internet", sub:"pas de Stack Overflow, pas de doc", color:"#e5468a" },
     ],
   },
   {
@@ -562,11 +572,11 @@ const QUESTIONS = [
     zones:[ "techno-optimiste à fond", "plutôt techno", "pile au centre", "plutôt catastrophe", "catastrophiste fini" ],
   },
   {
-    id:"emploi-5ans", format:"binary", hero:"We're so back / it's over", prompt:"Le marché de l'emploi en info dans 5 ans.",
-    plabel:"emploi dans 5 ans", bg:"linear-gradient(180deg,#fbf6ee,#f1e7d6)", dark:false,
+    id:"emploi-5ans", format:"binary", hero:"We're so back / it's so over", prompt:"Le marché de l'emploi en info dans 5 ans.",
+    plabel:"emploi dans 5 ans", bg:"#eceef2", dark:false,
     options:[
       { key:"back", label:"We're so back", sub:"on est tellement de retour", grad:"var(--gold)", ink:"#3a2600" },
-      { key:"over", label:"It's over",     sub:"c'est fini pour nous",        color:"#0b0b0d", ink:"#f5c542" },
+      { key:"over", label:"It's so over",  sub:"c'est tellement fini",        color:"#0b0b0d", ink:"#f5c542" },
     ],
   },
 ];
@@ -685,16 +695,13 @@ function askHTML(q){
       return headHTML(q,true) + `<div class="fighters">` + q.options.map(o =>
         `<button class="fighter" data-key="${o.key}" style="background:${o.color}"><span class="fi-icon">${icon(o.icon)}</span><span class="fi-name">${esc(o.label)}</span><span class="fi-desc">${esc(o.desc)}</span></button>`).join("") + `</div>`;
     case "swipe": {
-      const [smash,pass]=q.options;
       return headHTML(q,true) + `<div class="swipe-wrap">
+          <div class="swipe-guide"><span class="pass">‹ Pass</span><span class="smash">Smash ›</span></div>
           <div class="swipe-card" id="swipeCard">
             <div class="swipe-stamp smash" id="stampSmash">SMASH</div><div class="swipe-stamp pass" id="stampPass">PASS</div>
             <div class="sc-icon">${icon(q.icon)}</div><div class="sc-text">${esc(q.prompt)}</div>
           </div>
-          <div class="swipe-btns">
-            <button class="swipe-btn pass" data-key="${pass.key}"><span class="ic">${icon("ban")}</span> Pass</button>
-            <button class="swipe-btn smash" data-key="${smash.key}"><span class="ic">${icon("flame_w")}</span> Smash</button>
-          </div>
+          <div class="swipe-tip">glisse la carte ←→</div>
         </div>`;
     }
     case "flag":
@@ -707,9 +714,9 @@ function askHTML(q){
         q.options.map(o => `<button class="rate-btn" data-key="${o.key}" style="background:${optBg(o)};color:${optInk(o)}"><span class="rb-label">${esc(o.label)}</span></button>`).join("") + `</div>`;
     case "wyr": {
       const [a,b]=q.options;
-      return `<div class="split vert">
-          <button class="half" data-key="${a.key}" style="background:${a.color};color:${inkFor(a.color)}"><span class="hstack"><span class="hlabel">${esc(a.label)}</span><span class="hsub">${esc(a.sub||"")}</span></span></button>
-          <button class="half" data-key="${b.key}" style="background:${b.color};color:${inkFor(b.color)}"><span class="hstack"><span class="hlabel">${esc(b.label)}</span><span class="hsub">${esc(b.sub||"")}</span></span></button>
+      return `<div class="split vert diag" id="wyrSplit">
+          <button class="half top" data-key="${a.key}" style="background:${a.color};color:#fff"><span class="hstack"><span class="hlabel">${esc(a.label)}</span><span class="hsub">${esc(a.sub||"")}</span></span></button>
+          <button class="half bot" data-key="${b.key}" style="background:${b.color};color:#fff"><span class="hstack"><span class="hlabel">${esc(b.label)}</span><span class="hsub">${esc(b.sub||"")}</span></span></button>
         </div>
         <div class="wyr-title">${esc(q.hero)}</div>
         <div class="wyr-vs">VS</div>`;
@@ -751,7 +758,7 @@ function commit(id,value){ state.answers[id]=value; editing=false; vibrate(); sa
 
 function wireAsk(q){
   switch(q.format){
-    case "split": case "wyr": {
+    case "split": {
       const halves=[...stage.querySelectorAll(".half")];
       halves.forEach(h=>h.onclick=()=>{
         const key=h.dataset.key, other=halves.find(x=>x!==h);
@@ -760,6 +767,7 @@ function wireAsk(q){
       });
       return;
     }
+    case "wyr": wireWyr(q); return;
     case "pick": case "flag": case "rate": case "binary":
       stage.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>commit(q.id,b.dataset.key)); return;
     case "text": {
@@ -779,15 +787,45 @@ function wireAsk(q){
 function wireSwipe(q){
   const card=stage.querySelector("#swipeCard"), stampS=stage.querySelector("#stampSmash"), stampP=stage.querySelector("#stampPass");
   const smashKey=q.options[0].key, passKey=q.options[1].key, reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const base=q.bg||"var(--paper)";
   let startX=0, cur=0, dragging=false;
+  /* le fond se teinte vers le rouge (smash, droite) ou le bleu (pass, gauche) pendant le glissé */
+  const tint=dx=>{ const f=Math.max(0,Math.min(1,Math.abs(dx)/150));
+    if(f<=0){ playEl.style.background=base; return; }
+    const col=dx>0?"255,45,85":"47,107,255";
+    playEl.style.background=`linear-gradient(180deg,rgba(${col},${0.92*f}),rgba(${col},${0.66*f})), ${base}`; };
   const fly=(dir,key)=>{ if(reduce){ commit(q.id,key); return; } card.style.transition="transform .28s ease,opacity .28s ease"; card.style.transform=`translateX(${dir*140}%) rotate(${dir*22}deg)`; card.style.opacity="0"; setTimeout(()=>commit(q.id,key),220); };
-  const setDrag=dx=>{ cur=dx; card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`; stampS.style.opacity=dx>0?Math.min(1,dx/90):0; stampP.style.opacity=dx<0?Math.min(1,-dx/90):0; };
-  card.addEventListener("pointerdown",e=>{ dragging=true; startX=e.clientX; card.style.transition="none"; card.setPointerCapture(e.pointerId); });
+  const setDrag=dx=>{ cur=dx; card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`; stampS.style.opacity=dx>0?Math.min(1,dx/90):0; stampP.style.opacity=dx<0?Math.min(1,-dx/90):0; tint(dx); };
+  card.addEventListener("pointerdown",e=>{ dragging=true; startX=e.clientX; card.style.transition="none"; card.style.animation="none"; card.setPointerCapture(e.pointerId); });
   card.addEventListener("pointermove",e=>{ if(dragging) setDrag(e.clientX-startX); });
   const end=()=>{ if(!dragging) return; dragging=false; card.style.transition="transform .2s ease";
-    if(cur>90) fly(1,smashKey); else if(cur<-90) fly(-1,passKey); else { card.style.transform=""; stampS.style.opacity=0; stampP.style.opacity=0; } };
+    if(cur>90) fly(1,smashKey); else if(cur<-90) fly(-1,passKey); else { card.style.transform=""; stampS.style.opacity=0; stampP.style.opacity=0; playEl.style.background=base; } };
   card.addEventListener("pointerup",end); card.addEventListener("pointercancel",end);
-  stage.querySelectorAll(".swipe-btn").forEach(b=>b.onclick=()=>fly(b.dataset.key===smashKey?1:-1,b.dataset.key));
+}
+
+/* would you rather : glisser vers le haut = option du haut, vers le bas = option du bas (tap marche aussi) */
+function wireWyr(q){
+  const split=stage.querySelector("#wyrSplit");
+  const [topH,botH]=[...split.querySelectorAll(".half")];
+  const aKey=q.options[0].key, bKey=q.options[1].key;
+  let sx=0, sy=0, dy=0, moved=false, dragging=false;
+  const setSeam=v=>split.style.setProperty("--seam", v+"%");
+  split.addEventListener("pointerdown",e=>{ dragging=true; moved=false; sx=e.clientX; sy=e.clientY; dy=0; split.setPointerCapture(e.pointerId); });
+  split.addEventListener("pointermove",e=>{ if(!dragging) return; dy=e.clientY-sy; if(Math.hypot(e.clientX-sx,dy)>7) moved=true;
+    const H=split.getBoundingClientRect().height||1; const seam=Math.max(18,Math.min(82, 50 - dy/H*70)); setSeam(seam);
+    topH.classList.toggle("lit",seam>58); botH.classList.toggle("lit",seam<42); });
+  const end=e=>{ if(!dragging) return; dragging=false;
+    const H=split.getBoundingClientRect().height||1; const seam=50 - dy/H*70;
+    if(moved){
+      if(seam>64) return commit(q.id,aKey);
+      if(seam<36) return commit(q.id,bKey);
+      setSeam(50); topH.classList.remove("lit"); botH.classList.remove("lit");
+    } else {
+      const el=document.elementFromPoint(e.clientX,e.clientY), half=el&&el.closest(".half");
+      if(half) commit(q.id,half.dataset.key);
+    }
+  };
+  split.addEventListener("pointerup",end); split.addEventListener("pointercancel",end);
 }
 
 function wireSpectrum(q){
@@ -891,14 +929,18 @@ function renderAnswer(q,ans){
     case "spectrum": {
       const [p0,p1]=q.poles; const n=q.zones.length; const pct=specPos(ans,n);
       applyTheme(mixHex(p0.color,p1.color,n>1?ans/(n-1):.5), true);
-      stage.innerHTML=`<div class="ans"><p class="a-eyebrow">${esc(q.hero)}</p>
-        <div class="ans-spec">
-          <div class="as-bar" style="background:linear-gradient(180deg,${p0.color},${p1.color})">
-            ${q.zones.map((_,i)=>`<div class="as-dot" style="top:${specPos(i,n)}%"></div>`).join("")}
-            <div class="as-thumb" style="top:${pct}%"></div>
+      stage.innerHTML=`<div class="ans spec-ans"><p class="a-eyebrow">${esc(q.hero)}</p>
+        <div class="spec-panel"><div class="spec">
+          <div class="spec-bar" style="background:linear-gradient(180deg,${p0.color},${p1.color})">
+            ${q.zones.map((_,i)=>`<div class="spec-dot" style="top:${specPos(i,n)}%"></div>`).join("")}
+            <div class="spec-thumb" style="top:${pct}%"></div>
           </div>
-          <div class="as-side"><div class="as-cap">ton rapport à l'IA</div><div class="as-live">${esc(q.zones[ans])}</div></div>
-        </div></div>`; return;
+          <div class="spec-side">
+            <div class="spec-pole"><span class="sp-icon" style="color:${p0.color}">${icon(p0.icon)}</span><span class="sp-label">${esc(p0.label)}</span></div>
+            <div class="spec-live"><small>ton rapport à l'IA</small>${esc(q.zones[ans])}</div>
+            <div class="spec-pole"><span class="sp-icon" style="color:${p1.color}">${icon(p1.icon)}</span><span class="sp-label">${esc(p1.label)}</span></div>
+          </div>
+        </div></div></div>`; return;
     }
     case "tier": {
       applyTheme(q.bg, q.dark);
