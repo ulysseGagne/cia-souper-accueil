@@ -230,7 +230,7 @@
   .rate-btn{border-radius:24px;padding:30px;min-height:21vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;transition:transform .1s ease,filter .15s ease;box-shadow:0 16px 38px rgba(0,0,0,.24)}
   .rate-btn:active{transform:scale(.985)}
   .rate-btn:focus-visible{outline:4px solid currentColor;outline-offset:-8px}
-  .rate-btn .rb-label{font-family:var(--display);font-weight:800;font-size:clamp(30px,8.5vw,48px);letter-spacing:.01em;line-height:1;text-transform:uppercase}
+  .rate-btn .rb-label{font-family:var(--display);font-weight:800;font-size:clamp(30px,8.5vw,48px);letter-spacing:.01em;line-height:1;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.16)}
 
   /* ---- SPECTRUM (vertical, dots) ---- */
   .spec{flex:1;min-height:0;display:flex;gap:24px;align-items:stretch;padding:12px 0 6px}
@@ -511,7 +511,7 @@ const QUESTIONS = [
   },
   {
     id:"smash-code", format:"swipe", hero:"Smash or pass", prompt:"Laisser une IA coder ton projet au complet.",
-    plabel:"laisser l'IA coder", icon:"cpu", bg:"linear-gradient(118deg,#2f6bff 0 46%,#ff2d55 54% 100%)", dark:true,
+    plabel:"laisser l'IA coder", icon:"cpu", bg:"linear-gradient(180deg,#171a24,#0e0f15)", dark:true,
     options:[ { key:"smash", label:"Smash", color:"#ff2d55" }, { key:"pass", label:"Pass", color:"#2f6bff" } ],
   },
   {
@@ -522,8 +522,8 @@ const QUESTIONS = [
     id:"prompt-eng", format:"rate", hero:"Overrated / underrated", thing:"Le « prompt engineering »",
     plabel:"prompt engineering", bg:"linear-gradient(180deg,#1b1920,#141219)", dark:true,
     options:[
-      { key:"over", label:"Overrated", color:"#9aa0a8", ink:"#2b2f36" },
-      { key:"under",label:"Underrated", grad:"var(--rainbow)", ink:"#1b1108" },
+      { key:"over", label:"Overrated",  grad:"linear-gradient(120deg,#ff3b3b,#ff7a1a 50%,#ffd23f)", ink:"#241309" },
+      { key:"under",label:"Underrated", grad:"linear-gradient(120deg,#37d67a,#3a8dff 52%,#b06bff)", ink:"#ffffff" },
     ],
   },
   {
