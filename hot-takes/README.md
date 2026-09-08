@@ -28,7 +28,7 @@ Mais le tap n'est qu'un prétexte. La vraie game, c'est les 5 minutes de **« at
 4. **Suivant →** quand t'es prêt. (La rotation des *personnes* dans la salle, c'est l'hôte qui la gère, pas l'app.)
 5. **À la fin → « Copier mon profil »** et colle-le dans le thread Discord.
 
-Le prénom reste épinglé en haut de chaque écran — comme ça, un nouveau voisin de table sait toujours qui il regarde. On peut revenir en arrière (« ← précédent » ou l'engrenage ⚙), mais c'est volontairement discret : 80 % de l'attention reste sur la question courante. La barre de progression en haut n'affiche **pas** de numéro — pas envie que le monde compte les questions qui restent.
+En haut de chaque écran, un HUD volontairement discret — le **numéro** de la question courante (ex. `6/12`) et l'**engrenage ⚙**, teintés au fond pour se faire oublier. L'engrenage (et le bouton « Modifier » sur chaque réponse) permet de revenir sur n'importe quelle question; le numéro juste à côté rend clair que c'est là qu'on navigue. Pas de nom épinglé, pas de fioritures : 80 % de l'attention reste sur la question courante.
 
 Le téléphone ne fait que **ta carte** : pas de compte, pas de serveur, aucune donnée qui sort. Tout roule localement, même hors ligne une fois la page chargée. La seule « donnée partagée », c'est ton profil que **tu** choisis de copier.
 
@@ -43,7 +43,7 @@ Au moins une question de chaque, bakées dans l'app (le reste de la banque est d
 | Pick your fighter | *character select*, 4 tuiles | *Quelle créature d'entraînement es-tu?* |
 | Smash or pass | carte à swiper (Tinder) | *Laisser une IA coder ton projet au complet.* |
 | Red flag / green flag | 2 gros drapeaux | *« push direct sur main »* · *l'IA qui répond à ta mère* |
-| Overrated / underrated | verdict tamponné | *Le « prompt engineering ».* |
+| Overrated / underrated | 2 gros boutons (gris terne ↔ arc-en-ciel) sur fond sombre | *Le « prompt engineering ».* |
 | Would you rather | 2 gros choix + « ou » | *Coder sans Internet, ou sans IA?* |
 | Tier list | **glisser-déposer** (ou tap) dans S→F | *Quel bac survit à l'apocalypse zombie?* |
 | Date · Marry · Kill | **glisser** les 3 cibles dans les 3 cases | *Clippy · ChatGPT · le prof qui interdit l'IA* |
@@ -72,7 +72,7 @@ const QUESTIONS = [
 - **`hero`** : le nom du **format**, affiché en gros — c'est la vedette de l'écran. **`prompt`** : la question précise (optionnel). **`thing`** (`rate`) : la chose qu'on cote.
 - **`bg` / `dark`** : le fond de l'écran (dégradé ou couleur CSS) et si l'encre doit être **claire** (`dark:true`, fond sombre) ou **foncée** (`dark:false`). Le bouton « Suivant » s'ajuste tout seul pour rester lisible.
 - **`plabel`** : l'étiquette utilisée dans le profil final (ligne « plabel → réponse »).
-- **`options`** (`split`/`pick`/`rate`/`wyr`/`binary`) : chaque choix a un `label` et une `color` (hex) — c'est cette couleur qui inonde l'écran à la réponse. `pick` ajoute `emoji` + `desc`; `wyr`/`binary` ajoutent une `sub` (sous-ligne). *(`flag` n'a pas d'`options` : c'est toujours red/green.)*
+- **`options`** (`split`/`pick`/`rate`/`wyr`/`binary`) : chaque choix a un `label` et une `color` (hex) — c'est cette couleur qui inonde l'écran à la réponse. `pick` ajoute `icon` (SVG maison) + `desc`; `wyr`/`binary` ajoutent une `sub` (sous-ligne). *(`flag` n'a pas d'`options` : c'est toujours red/green.)*
 - **`tier`** : `items` = les trucs à classer (on les glisse dans S→F). **`fmk`** : `targets` = les 3 cibles (Date / Marry / Kill). **`spectrum`** : `poles` (2) + `zones` (les crans, du haut vers le bas). **`text`** : une réponse de 3 mots max (`placeholder`, `color`).
 
 Les bacs (`BACS`), les années (`ANNEES`), les tiers (`TIERS`) et les verdicts (`FMK`) sont dans des constantes juste au-dessus, même idée. Change le texte, pousse sur `main`, et GitHub Pages se met à jour tout seul.
@@ -81,4 +81,4 @@ Les bacs (`BACS`), les années (`ANNEES`), les tiers (`TIERS`) et les verdicts (
 
 ## Technique
 
-Page statique (HTML/CSS/JS), **un seul fichier**, zéro dépendance sauf les polices Google (Bricolage Grotesque, IBM Plex Mono — les mêmes que les frères). **Identité propre** : thème clair et chaud (papier crème, dégradés de feu), **iconographie maison en SVG** (piment, flamme… avec dégradés) plutôt que des emojis, chaque format dans son monde de couleur — pas le thème sombre de Fishy. Tout l'état (personnage, réponses, position) vit dans `localStorage` sous une clé versionnée (`cia-hottakes-v3`), enveloppé dans des `try/catch` — si le stockage est bloqué, le jeu reste jouable, sans la sauvegarde. Mobile-first, `100dvh`, encoches (*safe-area*) respectées, gros boutons, glisser-déposer et swipe au pointeur (marchent au doigt comme à la souris), utilisable d'une main dans une salle bruyante, `prefers-reduced-motion` honoré. Aucun analytics, aucun tracker, aucune donnée personnelle ne quitte le téléphone. Hébergée sur GitHub Pages depuis `main`.
+Page statique (HTML/CSS/JS), **un seul fichier**, zéro dépendance sauf les polices Google (Bricolage Grotesque, IBM Plex Mono — les mêmes que les frères). **Identité propre** : chaude et vibrante — accueil « plein feu » (tout l'écran en dégradé, flamme + mot en blanc), papier crème dans le jeu, **iconographie maison en SVG** (la flamme = le motif de l'app, avec dégradés) plutôt que des emojis, et **chaque format dans son propre monde de couleur** — pas le thème sombre de Fishy. Tout l'état (personnage, réponses, position) vit dans `localStorage` sous une clé versionnée (`cia-hottakes-v3`), enveloppé dans des `try/catch` — si le stockage est bloqué, le jeu reste jouable, sans la sauvegarde. Mobile-first, `100dvh`, encoches (*safe-area*) respectées, gros boutons, glisser-déposer et swipe au pointeur (marchent au doigt comme à la souris), utilisable d'une main dans une salle bruyante, `prefers-reduced-motion` honoré. Aucun analytics, aucun tracker, aucune donnée personnelle ne quitte le téléphone. Hébergée sur GitHub Pages depuis `main`.

@@ -197,6 +197,9 @@
   .fighter .fi-icon{font-size:42px;line-height:1;position:relative;color:#fff}
   .fighter .fi-name{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1;position:relative}
   .fighter .fi-desc{font-family:var(--mono);font-weight:500;font-size:11px;line-height:1.35;opacity:.94;position:relative}
+  .fighters.compact .fighter{min-height:19vh;padding:13px 13px;gap:4px}
+  .fighters.compact .fi-name{font-size:18px}
+  .fighters.compact .fi-desc{font-size:10.5px}
 
   /* ---- SMASH OR PASS (glisser seulement, aucun bouton) ---- */
   .swipe-wrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
@@ -300,6 +303,10 @@
   .ans .a-big{font-family:var(--display);font-weight:800;font-size:clamp(46px,15vw,104px);line-height:.92;letter-spacing:-.03em;text-wrap:balance;max-width:12ch;text-shadow:0 2px 16px rgba(0,0,0,.12)}
   .ans .a-big.txt{font-size:clamp(34px,10vw,66px);max-width:15ch}
   .ans .a-sub{font-family:var(--mono);font-weight:600;font-size:13.5px;line-height:1.45;opacity:.9;margin:2px 0 0;max-width:26ch}
+  .ans .cta-form{margin-top:14px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#1b1108;font-family:var(--display);font-weight:800;font-size:16px;padding:13px 22px;border-radius:14px;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+  .ans .cta-form:active{transform:scale(.97)}
+  .end .end-form{margin-top:2px;display:inline-flex;align-items:center;justify-content:center;background:#241309;color:#fff;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.01em;padding:14px 24px;border-radius:14px;text-decoration:none;box-shadow:0 10px 26px rgba(36,19,9,.18)}
+  .end .end-form:active{transform:scale(.97)}
   @keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
 
   .ans-tier{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;margin:4px 0}
@@ -427,6 +434,7 @@
     <p class="fine">Colle-le dans le thread Discord.</p>
     <pre class="profile" id="profileBox"></pre>
     <button class="btn fire" id="copyBtn">Copier mon profil</button>
+    <a class="end-form" href="https://forms.cloud.microsoft/r/np4xP3HYBf" target="_blank" rel="noopener">⚡ Embarque dans un projet →</a>
     <button class="link" id="againBtn">Recommencer</button>
   </section>
 
@@ -503,72 +511,102 @@ const FMK = [
    Chaque format a sa mécanique ET son monde de couleur (cohérent question↔réponse).
    ============================================================================ */
 const QUESTIONS = [
+  // 1 — warm-up : archétype absurde, un tap, ça part
   {
     id:"bouba-kiki", format:"split", hero:"This or that", plabel:"bouba / kiki", dark:true,
     options:[ { key:"bouba", label:"Bouba", color:"#7c3aed", icon:"bouba" }, { key:"kiki", label:"Kiki", color:"#ffb300", icon:"kiki" } ],
   },
+  // 2 — ancre humaine : le pourquoi EST la réponse
   {
     id:"pourquoi-ici", format:"text", hero:"Pourquoi es-tu ici ce soir?", plabel:"ici ce soir",
     bg:"linear-gradient(155deg,#ff8a1a,#ff2d55 90%)", dark:true, placeholder:"1 à 3 mots…",
   },
+  // 3 — recrutement (tôt = plus de monde voit le formulaire)
   {
-    id:"creature", format:"pick", hero:"Pick your fighter", prompt:"Quelle créature d'entraînement es-tu?",
-    plabel:"pick your fighter", bg:"var(--paper)", dark:false,
+    id:"projet-interet", format:"pick", hero:"Pick your fighter", prompt:"Quel projet du CIA t'intéresse le plus?",
+    plabel:"projet qui m'intéresse", bg:"var(--paper)", dark:false,
+    cta:{ label:"⚡ Embarque dans un projet →", url:"https://forms.cloud.microsoft/r/np4xP3HYBf" },
     options:[
-      { key:"overfit",  label:"L'overfit",  icon:"target",  color:"#ff5a1f", desc:"perfectionniste — marche juste sur ce qu'il connaît" },
-      { key:"underfit", label:"L'underfit", icon:"shades",  color:"#00b3a4", desc:"chill, vibes, à peu près" },
-      { key:"hallucine",label:"L'halluciné",icon:"spark",   color:"#ff2d7e", desc:"créatif — invente avec confiance" },
-      { key:"plateau",  label:"Le plateau", icon:"plateau", color:"#3a6ff0", desc:"burnout — apprend pus rien" },
+      { key:"flapeeg",  label:"FlapEEG",           color:"#ff5a1f", desc:"jouer à Flappy Bird par la pensée (EEG)" },
+      { key:"f1",       label:"F1 par tes muscles", color:"#e11d33", desc:"piloter une F1 par tes signaux musculaires" },
+      { key:"drone",    label:"Drones laser-tag",   color:"#3a6ff0", desc:"des drones autonomes qui se tirent dessus" },
+      { key:"poppy",    label:"Robot humanoïde",    color:"#8250c4", desc:"lui apprendre à marcher (renforcement)" },
+      { key:"biovision",label:"BioVision",          color:"#2fa84f", desc:"l'IA qui analyse des caribous" },
+      { key:"avion",    label:"Avion cargo",        color:"#00b3a4", desc:"atterrissage autonome par vision" },
     ],
   },
+  // 4 — tension true-AI vs LLM (le camp « vrai ML » vote surcoté)
   {
-    id:"smash-code", format:"swipe", hero:"Smash or pass", prompt:"Laisser une IA coder ton projet au complet.",
-    plabel:"laisser l'IA coder", icon:"cpu", bg:"linear-gradient(180deg,#171a24,#0e0f15)", dark:true,
-    options:[ { key:"smash", label:"Smash", color:"#ff2d55" }, { key:"pass", label:"Pass", color:"#2f6bff" } ],
-  },
-  {
-    id:"rg-push-main", format:"flag", hero:"Red flag / green flag", prompt:"Un coéquipier qui « push direct sur main ».",
-    plabel:"push direct sur main", bg:"#eceef2", dark:false,
-  },
-  {
-    id:"prompt-eng", format:"rate", hero:"Overrated / underrated", thing:"Le « prompt engineering »",
-    plabel:"prompt engineering", bg:"linear-gradient(180deg,#1b1920,#141219)", dark:true,
+    id:"rate-llm", format:"rate", hero:"Overrated / underrated", thing:"Les LLM (ChatGPT & co)",
+    plabel:"les LLM", bg:"linear-gradient(180deg,#1b1920,#141219)", dark:true,
     options:[
       { key:"over", label:"Overrated",  grad:"linear-gradient(120deg,#ff3b3b,#ff7a1a 50%,#ffd23f)", ink:"#ffffff" },
       { key:"under",label:"Underrated", grad:"linear-gradient(120deg,#37d67a,#3a8dff 52%,#b06bff)", ink:"#ffffff" },
     ],
   },
+  // 5 — craft / fierté (déplacé en red-green flag)
   {
-    id:"sans-net-ia", format:"wyr", hero:"Would you rather", prompt:"Coder tout un projet…",
-    plabel:"coder tout un projet", bg:"#ffffff", dark:true,
+    id:"flag-ia-code", format:"flag", hero:"Red flag / green flag", prompt:"Laisser une IA coder ton projet au complet.",
+    plabel:"IA code tout le projet", bg:"#eceef2", dark:false,
+  },
+  // 6 — valeurs : pourquoi t'es VRAIMENT dans un club
+  {
+    id:"wyr-passion-utile", format:"wyr", hero:"Would you rather", prompt:"Travailler sur un projet…",
+    plabel:"passion vs utile", bg:"#ffffff", dark:true,
     options:[
-      { key:"ia",  label:"Sans IA",       sub:"pas de copilote, juste toi",        color:"#0f9b8e" },
-      { key:"net", label:"Sans Internet", sub:"pas de Stack Overflow, pas de doc", color:"#e5468a" },
+      { key:"passion", label:"Qui me passionne", sub:"le fun, la curiosité",     color:"#ff2d7e" },
+      { key:"utile",   label:"Qui est utile",    sub:"ça sert à de quoi",         color:"#0f9b8e" },
     ],
   },
+  // 7 — tension true-AI : le débat « juste un outil »
   {
-    id:"tier-bac-zombie", format:"tier", hero:"Tier list", prompt:"Quel bac survit à l'apocalypse zombie?",
-    plabel:"survie zombie", bg:"linear-gradient(180deg,#241a2e,#171019)", dark:true,
-    items:[ { key:"glo",label:"Génie logiciel" },{ key:"info",label:"Informatique" },{ key:"ginfo",label:"Génie info" },{ key:"meca",label:"Génie méca" },{ key:"maths",label:"Maths/stats" } ],
+    id:"outil-binary", format:"binary", hero:"D'accord / Pas d'accord", prompt:"« L'IA, c'est juste un outil. »",
+    plabel:"« juste un outil »", bg:"#eceef2", dark:false,
+    options:[
+      { key:"ok",  label:"D'accord",     sub:"un outil, rien de plus", color:"#0f9b8e", ink:"#ffffff" },
+      { key:"non", label:"Pas d'accord", sub:"c'est plus que ça",      color:"#ff2d55", ink:"#ffffff" },
+    ],
   },
+  // 8 — tier list (le format préféré de l'owner), contenu langages
   {
-    id:"rg-ia-maman", format:"flag", hero:"Red flag / green flag", prompt:"Utiliser l'IA pour répondre aux textos de ta mère.",
-    plabel:"IA répond à ta mère", bg:"#eceef2", dark:false,
+    id:"tier-langages", format:"tier", hero:"Tier list", prompt:"Classe les langages de programmation.",
+    plabel:"tier langages", bg:"linear-gradient(180deg,#241a2e,#171019)", dark:true,
+    items:[ { key:"py",label:"Python" },{ key:"js",label:"JavaScript" },{ key:"cpp",label:"C++" },{ key:"java",label:"Java" },{ key:"rust",label:"Rust" } ],
   },
+  // 9 — appétit d'apprendre (vend le « 0 cours d'IA requis »)
   {
-    id:"fmk-ia", format:"fmk", hero:"Date · Marry · Kill",
+    id:"swipe-pogne-rien", format:"swipe", hero:"Smash or pass", prompt:"Rejoindre un projet où tu pognes rien au début.",
+    plabel:"projet où je pogne rien", icon:"spark", bg:"linear-gradient(180deg,#171a24,#0e0f15)", dark:true,
+    options:[ { key:"smash", label:"Smash", color:"#ff2d55" }, { key:"pass", label:"Pass", color:"#2f6bff" } ],
+  },
+  // 10 — tribalisme de marque : 4 cibles, 3 verdicts, une reste de côté
+  {
+    id:"fmk-chatbots", format:"fmk", hero:"Date · Marry · Kill", prompt:"Laisse-en un de côté.",
     plabel:"date / marry / kill", bg:"linear-gradient(180deg,#1e1830,#15101c)", dark:true,
-    targets:[ { key:"clippy",label:"Clippy" },{ key:"chatgpt",label:"ChatGPT" },{ key:"prof",label:"Le prof qui interdit l'IA" } ],
+    targets:[ { key:"chatgpt",label:"ChatGPT" },{ key:"claude",label:"Claude" },{ key:"grok",label:"Grok" },{ key:"deepseek",label:"DeepSeek" } ],
   },
+  // 11 — attitude / usage réel (option « je l'évite » pour le camp true-AI)
   {
-    id:"spectrum-techno", format:"spectrum", hero:"Place-toi", prompt:"Ton rapport à l'IA :",
-    plabel:"techno ↔ catastrophe", bg:"#e9ebf1", dark:false,
-    poles:[
-      { label:"Technosolutionniste", short:"techno-optimiste", icon:"flame_w", color:"#00b3a4" },
-      { label:"Catastrophiste",      short:"catastrophiste",   icon:"skull",   color:"#ff2d55" },
+    id:"usage-ia", format:"pick", hero:"Pick your fighter", prompt:"Comment tu utilises l'IA?",
+    plabel:"comment j'utilise l'IA", bg:"var(--paper)", dark:false,
+    options:[
+      { key:"code",  label:"Pour coder",               color:"#3a6ff0", desc:"copilote, debug, tout ça" },
+      { key:"etude", label:"Pour étudier",             color:"#00b3a4", desc:"résumés, réviser, comprendre" },
+      { key:"tout",  label:"Pour tout, tout le temps", color:"#ff2d7e", desc:"j'peux pus m'en passer" },
+      { key:"evite", label:"Je l'évite",               color:"#8250c4", desc:"le vrai ML > les LLM" },
     ],
-    zones:[ "techno-optimiste à fond", "plutôt techno", "pile au centre", "plutôt catastrophe", "catastrophiste fini" ],
   },
+  // 12 — vision du monde (spectrum)
+  {
+    id:"spectrum-monde", format:"spectrum", hero:"Place-toi", prompt:"Le monde dans 10 ans, à cause de l'IA :",
+    plabel:"le monde dans 10 ans", bg:"#e9ebf1", dark:false,
+    poles:[
+      { label:"En mieux", short:"en mieux", icon:"spark", color:"#12a85a" },
+      { label:"En pire",  short:"en pire",  icon:"skull", color:"#ff2d55" },
+    ],
+    zones:[ "franchement mieux", "un peu mieux", "pas mal pareil", "un peu pire", "franchement pire" ],
+  },
+  // 13 — avenir perso, personnel sous un costume d'industrie
   {
     id:"emploi-5ans", format:"binary", hero:"We're so back / it's so over", prompt:"Le marché de l'emploi en info dans 5 ans.",
     plabel:"emploi dans 5 ans", bg:"#eceef2", dark:false,
@@ -577,11 +615,22 @@ const QUESTIONS = [
       { key:"over", label:"It's so over",  sub:"c'est tellement fini",        color:"#0b0b0d", ink:"#f5c542" },
     ],
   },
+  // 14 — pur fun, sacrifiable si on manque de temps (donc en dernier)
+  {
+    id:"animal", format:"pick", hero:"Pick your fighter", prompt:"Quel est ton animal spirituel?",
+    plabel:"animal spirituel", bg:"var(--paper)", dark:false,
+    options:[
+      { key:"raton",    label:"Le raton poubelle",       color:"#7c5cff", desc:"chaos, 3h du mat, fouille les poubelles" },
+      { key:"ecureuil", label:"L'écureuil caféiné",      color:"#ff7a1a", desc:"12 onglets, zéro sommeil" },
+      { key:"ours",     label:"L'ours en hibernation",   color:"#0f9b8e", desc:"dodo d'abord, deadlines demain" },
+      { key:"pigeon",   label:"Le pigeon qui abandonne", color:"#e5468a", desc:"roucoule, a lâché prise" },
+    ],
+  },
 ];
 
 /* ================= ÉTAT ================= */
-const LS_KEY = "cia-hottakes-v3";
-let state = { v:3, char:null, answers:{}, pos:0, started:false, screen:"home" };
+const LS_KEY = "cia-hottakes-v4";
+let state = { v:4, char:null, answers:{}, pos:0, started:false, screen:"home" };
 let editing = false;
 let specVal = 2;
 
@@ -669,6 +718,7 @@ function renderPlay(){
     nextBtn.onclick = last ? (()=>{ renderEnd(); show("end"); }) : (()=>{ state.pos++; editing=false; renderPlay(); });
     editBtn.hidden = false; editBtn.onclick = () => { editing = true; renderPlay(); };
     renderAnswer(q, ans);
+    if(q.cta){ const ansEl=stage.querySelector(".ans"); if(ansEl) ansEl.insertAdjacentHTML("beforeend", `<a class="cta-form" href="${q.cta.url}" target="_blank" rel="noopener">${esc(q.cta.label)}</a>`); }
   }
   save();
 }
@@ -690,8 +740,8 @@ function askHTML(q){
           <button class="btn ghost deposit" id="textDeposit" style="border-color:rgba(255,255,255,.6);color:#fff">Déposer →</button>
         </div>`;
     case "pick":
-      return headHTML(q,true) + `<div class="fighters">` + q.options.map(o =>
-        `<button class="fighter" data-key="${o.key}" style="background:${o.color}"><span class="fi-icon">${icon(o.icon)}</span><span class="fi-name">${esc(o.label)}</span><span class="fi-desc">${esc(o.desc)}</span></button>`).join("") + `</div>`;
+      return headHTML(q,true) + `<div class="fighters${q.options.length>4?' compact':''}">` + q.options.map(o =>
+        `<button class="fighter" data-key="${o.key}" style="background:${o.color}">${o.icon?`<span class="fi-icon">${icon(o.icon)}</span>`:""}<span class="fi-name">${esc(o.label)}</span>${o.desc?`<span class="fi-desc">${esc(o.desc)}</span>`:""}</button>`).join("") + `</div>`;
     case "swipe": {
       return headHTML(q,true) + `<div class="swipe-wrap">
           <div class="swipe-guide"><span class="pass">‹ Pass</span><span class="smash">Smash ›</span></div>
@@ -844,6 +894,7 @@ function wireBoard(q,kind){
   const items = kind==="tier" ? q.items : q.targets;
   const zonesEl = stage.querySelectorAll("[data-zone]");
   const depBtn = stage.querySelector(kind==="tier" ? "#tierDeposit" : "#fmkDeposit");
+  const need = kind==="fmk" ? FMK.length : items.length; // fmk : 3 verdicts, une cible reste de côté
   let place={}; items.forEach(it=>place[it.key]="__tray");
   const existing=state.answers[q.id]; if(existing) items.forEach(it=>{ if(existing[it.key]) place[it.key]=existing[it.key]; });
   let selected=null;
@@ -854,7 +905,7 @@ function wireBoard(q,kind){
     items.forEach(it=>{ const chip=document.createElement("button"); chip.className="tchip"+(selected===it.key?" sel":""); chip.dataset.chip=it.key; chip.textContent=it.label;
       chip.setAttribute("aria-pressed", selected===it.key?"true":"false"); zoneNode(place[it.key]).appendChild(chip); });
     wireChips();
-    depBtn.disabled = items.filter(it=>place[it.key]!=="__tray").length !== items.length;
+    depBtn.disabled = items.filter(it=>place[it.key]!=="__tray").length !== need;
   }
   function assign(itemKey,zoneKey){
     if(kind==="fmk" && zoneKey!=="__tray") Object.keys(place).forEach(k=>{ if(k!==itemKey && place[k]===zoneKey) place[k]="__tray"; });
@@ -878,7 +929,7 @@ function wireBoard(q,kind){
     });
   }
   zonesEl.forEach(z=>z.addEventListener("click",()=>{ if(selected) assign(selected,z.dataset.zone); }));
-  depBtn.onclick=()=>{ if(items.every(it=>place[it.key]!=="__tray")){ const out={}; items.forEach(it=>out[it.key]=place[it.key]); commit(q.id,out); } };
+  depBtn.onclick=()=>{ if(items.filter(it=>place[it.key]!=="__tray").length===need){ const out={}; items.forEach(it=>out[it.key]=place[it.key]); commit(q.id,out); } };
   render();
 }
 
@@ -935,7 +986,7 @@ function renderAnswer(q,ans){
           </div>
           <div class="spec-side">
             <div class="spec-pole"><span class="sp-icon" style="color:${p0.color}">${icon(p0.icon)}</span><span class="sp-label">${esc(p0.label)}</span></div>
-            <div class="spec-live"><small>ton rapport à l'IA</small>${esc(q.zones[ans])}</div>
+            <div class="spec-live"><small>ta position</small>${esc(q.zones[ans])}</div>
             <div class="spec-pole"><span class="sp-icon" style="color:${p1.color}">${icon(p1.icon)}</span><span class="sp-label">${esc(p1.label)}</span></div>
           </div>
         </div></div></div>`; return;
@@ -950,7 +1001,9 @@ function renderAnswer(q,ans){
       applyTheme(q.bg, q.dark);
       const bands=FMK.map(v=>{ const itemKey=Object.keys(ans).find(k=>ans[k]===v.key); const it=q.targets.find(x=>x.key===itemKey);
         return `<div class="ans-fmk-band" style="background:${v.color}"><span class="afb-verdict"><span class="ic">${icon(v.icon)}</span>${v.label}</span><span class="afb-target">${it?esc(it.label):"—"}</span></div>`; }).join("");
-      stage.innerHTML=`<div class="ans"><p class="a-eyebrow">${esc(q.hero)}</p><div class="ans-fmk">${bands}</div></div>`; return;
+      const leftKey=Object.keys(ans).find(k=>ans[k]==="__tray"); const leftIt=q.targets.find(x=>x.key===leftKey);
+      const leftHTML=leftIt?`<p class="a-sub" style="margin-top:8px">Non classé : <strong>${esc(leftIt.label)}</strong></p>`:"";
+      stage.innerHTML=`<div class="ans"><p class="a-eyebrow">${esc(q.hero)}</p><div class="ans-fmk">${bands}</div>${leftHTML}</div>`; return;
     }
   }
 }
@@ -965,7 +1018,7 @@ function pval(q,ans){
     case "text": return ans;
     case "spectrum": return q.zones[ans];
     case "tier": { const parts=[]; TIERS.forEach(t=>q.items.forEach(it=>{ if(ans[it.key]===t.key) parts.push(`${it.label} (${t.key})`); })); return parts.join(", "); }
-    case "fmk": { const by={}; Object.keys(ans).forEach(k=>by[ans[k]]=q.targets.find(t=>t.key===k).label); return `date ${by.date} · marry ${by.marry} · kill ${by.kill}`; }
+    case "fmk": { const by={}; Object.keys(ans).forEach(k=>by[ans[k]]=q.targets.find(t=>t.key===k).label); return `date ${by.date} · marry ${by.marry} · kill ${by.kill}`+(by.__tray?` · non classé ${by.__tray}`:""); }
   }
   return "";
 }
@@ -1011,7 +1064,7 @@ function openSheet(){
   sheet.hidden=false;
 }
 function closeSheet(){ sheet.hidden=true; }
-function hardReset(){ state={ v:3, char:null, answers:{}, pos:0, started:false, screen:"home" }; editing=false; specVal=2; try{ localStorage.removeItem(LS_KEY); }catch(e){} closeSheet(); show("home"); }
+function hardReset(){ state={ v:4, char:null, answers:{}, pos:0, started:false, screen:"home" }; editing=false; specVal=2; try{ localStorage.removeItem(LS_KEY); }catch(e){} closeSheet(); show("home"); }
 
 /* ================= CÂBLAGE STATIQUE ================= */
 document.getElementById("homeIcons").innerHTML = icon("flame_w");
