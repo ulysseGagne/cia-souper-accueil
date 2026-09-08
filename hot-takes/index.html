@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111d">
+<meta name="description" content="Hot Takes — profile-card speed dating pour le souper d'accueil du CIA (Club d'Intelligence Artificielle, Université Laval).">
+<title>Hot Takes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  /* ================= TOKENS — même palette que Fishy (le grand frère) ================= */
+  :root{
+    color-scheme: dark;
+    --ground:#08111d;
+    --ground-2:#0d1b2b;
+    --ground-3:#12283d;
+    --line:#1d3145;
+    --ink:#eaf1f7;
+    --ink-dim:#8aa0b4;
+    --accent:#33d6c8;
+    --accent-ink:#042420;
+    --display:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:var(--mono);
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  [hidden]{display:none!important}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input{font:inherit}
+
+  .app{position:relative;height:100dvh;width:100%;overflow:hidden}
+
+  /* ---------- écran générique ---------- */
+  .screen{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    padding:clamp(22px,7vw,40px);
+    padding-top:max(clamp(22px,7vw,40px),env(safe-area-inset-top));
+    padding-bottom:max(clamp(22px,7vw,40px),env(safe-area-inset-bottom));
+    overflow-y:auto;
+  }
+  .screen.center{align-items:center;justify-content:safe center;text-align:center;gap:16px}
+
+  .eyebrow{
+    font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--accent);margin:0;
+  }
+  .q{
+    font-family:var(--display);font-weight:800;line-height:1.04;letter-spacing:-.02em;
+    font-size:clamp(27px,7.4vw,42px);margin:0;text-wrap:balance;max-width:17ch;
+  }
+  .fine{font-family:var(--mono);font-size:12.5px;color:var(--ink-dim);margin:0;line-height:1.5}
+
+  /* ---------- boutons ---------- */
+  .btn{
+    border:none;border-radius:16px;padding:17px 26px;
+    font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em;
+    transition:transform .09s ease, filter .15s ease, opacity .15s ease;
+    display:inline-flex;align-items:center;justify-content:center;gap:.5ch;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{opacity:.4;pointer-events:none}
+  .btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .link{
+    background:none;border:none;color:var(--ink-dim);font-family:var(--mono);
+    font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px;
+  }
+  .link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+  /* ---------- ACCUEIL ---------- */
+  .home-emoji{font-size:clamp(30px,10vw,52px);letter-spacing:.06em}
+  .wordmark{
+    font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:.86;
+    font-size:clamp(64px,20vw,132px);margin:2px 0 0;
+  }
+  .wordmark .dot{color:var(--accent)}
+  .tagline{font-family:var(--mono);font-size:15px;line-height:1.55;color:var(--ink-dim);margin:0;max-width:24ch}
+  .home-cta{margin-top:8px;min-width:min(320px,80vw)}
+  .home-fine{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);opacity:.7;margin:6px 0 0}
+
+  /* ---------- CRÉATION DE PERSONNAGE ---------- */
+  .field{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px}
+  .create-stack{display:flex;flex-direction:column;gap:22px;width:100%;max-width:480px;align-items:flex-start;text-align:left}
+  .field-label{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim)}
+  .field-sub{color:var(--accent);letter-spacing:.12em}
+  .text-input{
+    width:100%;background:var(--ground-2);border:1.5px solid var(--line);border-radius:14px;
+    color:var(--ink);padding:15px 16px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em;
+  }
+  .text-input::placeholder{color:var(--ink-dim);font-weight:600;opacity:.7}
+  .text-input:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+  .text-input.big{font-size:clamp(24px,7vw,34px);max-width:520px}
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:9px}
+  .chip2{
+    background:var(--ground-2);border:1.5px solid var(--line);color:var(--ink);
+    border-radius:13px;padding:11px 15px;
+    font-family:var(--mono);font-weight:600;font-size:14px;
+    display:inline-flex;flex-direction:column;gap:1px;align-items:flex-start;
+    transition:transform .09s ease, background .15s ease, border-color .15s ease;
+  }
+  .chip2 .flav{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.08em;color:var(--ink-dim);text-transform:lowercase}
+  .chip2:active{transform:scale(.96)}
+  .chip2[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .chip2[aria-pressed="true"] .flav{color:var(--accent-ink);opacity:.75}
+  .chip2:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  #createBtn{align-self:stretch;max-width:480px;margin-top:4px}
+
+  /* ================= LA BOUCLE DE QUESTIONS ================= */
+  .screen.play{padding:0;overflow:hidden;justify-content:flex-start}
+  .play-top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:max(14px,env(safe-area-inset-top)) clamp(16px,5vw,26px) 10px;
+  }
+  .who{display:flex;flex-direction:column;gap:0;min-width:0}
+  #whoName{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em;line-height:1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+  .who-meta{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;color:var(--ink-dim);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+  .play-top-right{display:flex;align-items:center;gap:6px;flex:none}
+  .prog{font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .gear{background:transparent;border:none;color:var(--ink-dim);width:40px;height:36px;padding:0;display:flex;align-items:center;justify-content:center}
+  .gear svg{width:20px;height:20px;display:block}
+  .gear:active{transform:scale(.94)}
+  .gear:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+  .prog-track{height:3px;background:var(--line);margin:0 clamp(16px,5vw,26px);border-radius:3px;overflow:hidden;flex:none}
+  .prog-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s ease}
+
+  .play-main{
+    flex:1;min-height:0;overflow-y:auto;
+    display:flex;flex-direction:column;gap:16px;
+    padding:20px clamp(20px,6vw,34px);
+  }
+  .play-nav{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px clamp(18px,5vw,28px) max(16px,env(safe-area-inset-bottom));
+  }
+  .play-nav .btn{flex:1}
+  #prevBtn{flex:none}
+
+  /* ---------- contrôles : binaire ---------- */
+  .opts{display:flex;flex-direction:column;gap:12px;width:100%}
+  .opt{
+    width:100%;border:1.6px solid;border-radius:16px;padding:18px 20px;background:transparent;
+    display:flex;align-items:center;gap:14px;text-align:left;
+    transition:transform .09s ease, filter .15s ease;
+  }
+  .opt:active{transform:scale(.98)}
+  .opt:focus-visible{outline:3px solid var(--oc,var(--accent));outline-offset:3px}
+  .oemoji{font-size:34px;line-height:1;flex:none}
+  .olabel{font-family:var(--display);font-weight:800;font-size:clamp(22px,6vw,28px);letter-spacing:-.01em;line-height:1.05}
+
+  /* ---------- contrôles : pick (créature) ---------- */
+  .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .pick{
+    border:1.6px solid;border-radius:16px;padding:16px 14px;background:transparent;
+    display:flex;flex-direction:column;gap:5px;text-align:left;min-height:132px;justify-content:flex-end;
+    transition:transform .09s ease;
+  }
+  .pick:active{transform:scale(.97)}
+  .pick:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+  .pemoji{font-size:34px;line-height:1}
+  .pname{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em;line-height:1}
+  .pdesc{font-family:var(--mono);font-weight:500;font-size:11px;line-height:1.4;color:var(--ink-dim)}
+
+  /* ---------- contrôles : tier list ---------- */
+  .tiers{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+  .tier-btn{
+    flex:1 1 0;min-width:44px;aspect-ratio:1/1;border:2px solid;border-radius:14px;background:transparent;
+    font-family:var(--display);font-weight:800;font-size:clamp(22px,7vw,30px);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .09s ease;
+  }
+  .tier-btn:active{transform:scale(.94)}
+  .tier-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+  /* ---------- contrôles : FMK ---------- */
+  .fmk-list{display:flex;flex-direction:column;gap:12px;width:100%}
+  .fmk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--ground-2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 15px}
+  .fmk-target{font-family:var(--mono);font-weight:600;font-size:13.5px;line-height:1.25}
+  .fmk-pills{display:flex;gap:7px;flex:none}
+  .fmk-pill{
+    width:48px;height:48px;border-radius:12px;background:var(--ground-3);border:1.6px solid var(--line);
+    font-size:22px;display:flex;align-items:center;justify-content:center;transition:transform .08s ease;
+  }
+  .fmk-pill:active{transform:scale(.92)}
+  .fmk-pill[aria-pressed="true"]{background:var(--vc);border-color:var(--vc);box-shadow:0 0 0 2px rgba(255,255,255,.12) inset}
+  .fmk-pill:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .deposit{width:100%;margin-top:4px}
+
+  /* ---------- contrôles : spectrum ---------- */
+  .spec-wrap{display:flex;flex-direction:column;gap:14px;width:100%;padding:6px 0}
+  .spec-live{font-family:var(--display);font-weight:800;font-size:clamp(20px,6vw,26px);letter-spacing:-.01em;
+    text-align:center;color:var(--ink);min-height:1.2em;text-wrap:balance}
+  .spec-track{
+    position:relative;height:56px;border-radius:16px;touch-action:none;cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .spec-track:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .spec-thumb{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid rgba(8,17,29,.55);
+    box-shadow:0 3px 10px rgba(0,0,0,.4);pointer-events:none;
+  }
+  .spec-track.ro{cursor:default}
+  .spec-poles{display:flex;justify-content:space-between;gap:10px;
+    font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--ink-dim)}
+
+  /* ================= ÉTAT « RÉPONSE DÉPOSÉE » (flood couleur, façon Paddle) ================= */
+  .play.flood{background:var(--fc);color:var(--fi)}
+  .play.flood::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.20), rgba(255,255,255,0) 55%),
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.26));
+  }
+  .play.flood > *{position:relative;z-index:1}
+  .play.flood .prog{color:var(--fi);opacity:.7}
+  .play.flood .who-meta{color:var(--fi);opacity:.72}
+  .play.flood .gear{color:var(--fi);opacity:.8}
+  .play.flood .prog-track{background:rgba(255,255,255,.22)}
+  .play.flood .prog-fill{background:var(--fi)}
+  .play.flood .play-main{animation:pop .2s cubic-bezier(.2,.9,.3,1)}
+  .play.flood #prevBtn{color:var(--fi);opacity:.78}
+  .play.flood #nextBtn{background:var(--fi);color:var(--fc)}
+  @keyframes pop{from{transform:scale(.98);opacity:.35}to{transform:none;opacity:1}}
+
+  .play-main.ans{justify-content:safe center;align-items:center;text-align:center;gap:12px}
+  .flood-eyebrow{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+    margin:0;opacity:.72}
+  .flood-q{font-family:var(--mono);font-weight:600;font-size:14px;line-height:1.4;margin:0;opacity:.82;max-width:24ch}
+  .flood-answer{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0}
+  .flood-emoji{font-size:clamp(66px,22vw,120px);line-height:1}
+  .flood-emoji.tier-big{font-family:var(--display);font-weight:800;font-size:clamp(96px,32vw,180px);line-height:.9;letter-spacing:-.03em}
+  .flood-label{font-family:var(--display);font-weight:800;font-size:clamp(34px,10vw,62px);line-height:1;letter-spacing:-.02em;text-wrap:balance;max-width:14ch}
+  .flood-label.ftext{font-size:clamp(30px,9vw,56px);max-width:16ch}
+  .flood-nudge{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.02em;margin:2px 0 0;opacity:.72}
+  .flood-nudge b{font-weight:600}
+  .flood-modify{background:none;border:none;font-family:var(--mono);font-size:12px;letter-spacing:.06em;
+    text-decoration:underline;text-underline-offset:3px;color:currentColor;opacity:.6;padding:6px}
+  .flood-modify:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+
+  /* réponse FMK (fond sombre, lignes colorées) */
+  .ans-fmk{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px;margin:4px 0}
+  .ans-fmk-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .ans-fmk-verdict{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em;flex:none;white-space:nowrap}
+  .ans-fmk-target{font-family:var(--mono);font-weight:600;font-size:14px;text-align:right;line-height:1.25}
+
+  /* réponse spectrum (barre figée) */
+  .ans-spec{display:flex;flex-direction:column;gap:12px;width:100%;max-width:460px;margin:4px 0}
+  .ans-spec-label{font-family:var(--display);font-weight:800;font-size:clamp(26px,8vw,40px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+  .ans-spec .spec-poles{color:currentColor;opacity:.8}
+
+  /* ================= PROFIL FINAL ================= */
+  .profile{
+    width:100%;max-width:520px;text-align:left;white-space:pre-wrap;word-break:break-word;
+    background:var(--ground-2);border:1px solid var(--line);border-radius:16px;
+    padding:18px;margin:2px 0;font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--ink);
+    max-height:46dvh;overflow-y:auto;user-select:all;-webkit-user-select:all;
+  }
+  #copyBtn{min-width:min(320px,80vw)}
+
+  /* ================= FEUILLE DE RÉGLAGES (façon Fishy) ================= */
+  .sheet{position:absolute;inset:0;z-index:20;background:rgba(3,8,15,.66);backdrop-filter:blur(3px);
+    display:flex;align-items:flex-end;justify-content:center}
+  .sheet-card{
+    width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;background:var(--ground-2);
+    border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;
+    padding:22px clamp(18px,6vw,28px) max(24px,env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:18px;animation:rise .22s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes rise{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+  .sheet-title{font-family:var(--display);font-weight:800;font-size:22px;margin:0;letter-spacing:-.01em}
+  .jump-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .jump{width:46px;height:46px;border-radius:12px;background:var(--ground-3);border:1.5px solid var(--line);color:var(--ink);
+    font-family:var(--display);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;
+    display:flex;align-items:center;justify-content:center}
+  .jump:active{transform:scale(.94)}
+  .jump.done{border-color:var(--accent)}
+  .jump[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .jump:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .sheet-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:2px}
+
+  @media (prefers-reduced-motion:reduce){
+    .play.flood .play-main,.sheet-card{animation:none}
+    .btn:active,.chip2:active,.opt:active,.pick:active,.tier-btn:active,.fmk-pill:active,.gear:active,.jump:active{transform:none}
+    .prog-fill{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ACCUEIL -->
+  <section id="home" class="screen center" hidden>
+    <div class="home-emoji" aria-hidden="true">🌶️&nbsp;&nbsp;🔥&nbsp;&nbsp;🧊</div>
+    <h1 class="wordmark">Hot<br>Takes<span class="dot">.</span></h1>
+    <p class="tagline">Un tap. Pis un gros « pourquoi? ».</p>
+    <button class="btn primary home-cta" id="startBtn">Commencer</button>
+    <p class="home-fine">CIA · souper d'accueil</p>
+  </section>
+
+  <!-- CRÉATION DE PERSONNAGE -->
+  <section id="create" class="screen center" hidden>
+    <div class="create-stack">
+      <div>
+        <p class="eyebrow">Crée ton personnage</p>
+        <h2 class="q">Pick your fighter.</h2>
+      </div>
+      <div class="field">
+        <label class="field-label" for="prenomInput">Ton prénom <span class="field-sub">— ton nom d'affichage</span></label>
+        <input id="prenomInput" class="text-input" type="text" maxlength="18" placeholder="ex. Ulysse" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+      </div>
+      <div class="field">
+        <span class="field-label">Ton bac <span class="field-sub">— ta faction</span></span>
+        <div class="chip-wrap" id="bacWrap"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">Ton année <span class="field-sub">— ton niveau</span></span>
+        <div class="chip-wrap" id="anneeWrap"></div>
+      </div>
+      <button class="btn primary" id="createBtn" disabled>Créer mon personnage →</button>
+    </div>
+  </section>
+
+  <!-- LA BOUCLE -->
+  <section id="play" class="screen play" hidden>
+    <div class="play-top">
+      <div class="who">
+        <span id="whoName">—</span>
+        <span class="who-meta" id="whoMeta"></span>
+      </div>
+      <div class="play-top-right">
+        <span class="prog" id="prog">1 / 1</span>
+        <button class="gear" id="gearBtn" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="play-main" id="playMain"></div>
+    <div class="play-nav">
+      <button class="link" id="prevBtn">← précédent</button>
+      <button class="btn primary" id="nextBtn" hidden>Question suivante →</button>
+    </div>
+  </section>
+
+  <!-- PROFIL FINAL -->
+  <section id="end" class="screen center" hidden>
+    <p class="eyebrow">Ton profil</p>
+    <h2 class="q">Voilà ton perso.</h2>
+    <p class="fine">Colle-le dans le fil Discord — on se retrouve avec le mur de tout le monde. 🔥</p>
+    <pre class="profile" id="profileBox"></pre>
+    <button class="btn primary" id="copyBtn">Copier mon profil</button>
+    <button class="link" id="againBtn">Recommencer</button>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Réglages">
+      <h3 class="sheet-title">Réglages</h3>
+      <div class="field" style="max-width:none">
+        <span class="field-label">Aller à une question</span>
+        <div class="jump-grid" id="jumpGrid"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="link" id="sheetReset">Tout recommencer</button>
+        <button class="btn primary" id="sheetProfile">Voir mon profil →</button>
+      </div>
+      <button class="link" id="sheetClose" style="align-self:center">Fermer</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================================
+   HOT TAKES — profile-card speed dating (souper d'accueil du CIA)
+   Page statique, un seul fichier, zéro dépendance sauf les polices Google.
+   Tout l'état vit dans localStorage. Le 3e frère de Fishy et « À qui le fun fact? ».
+
+   ⚙️  MODIFIER LE JEU : tout est dans les constantes ci-dessous.
+       - QUESTIONS : l'ordre = l'ordre de jeu. Chaque entrée déclare son `format`.
+       - BACS / ANNEES : les choix de la création de personnage.
+       Change le texte, pousse sur `main`, GitHub Pages se met à jour tout seul.
+   ============================================================================ */
+
+/* ---- Création de personnage : les factions (bac) et les niveaux (année) ---- */
+const BACS = [
+  { key:"glo",   label:"Génie logiciel" },
+  { key:"info",  label:"Informatique" },
+  { key:"ginfo", label:"Génie info" },
+  { key:"elec",  label:"Génie élec" },
+  { key:"meca",  label:"Génie méca" },
+  { key:"maths", label:"Maths/stats" },
+  { key:"autre", label:"Autre" },
+];
+const ANNEES = [
+  { key:"1",   label:"1re",      flav:"fresh install" },
+  { key:"2",   label:"2e",       flav:"en formation" },
+  { key:"3",   label:"3e",       flav:"en prod" },
+  { key:"4",   label:"4e+",      flav:"legacy code" },
+  { key:"mai", label:"Maîtrise", flav:"fine-tuning" },
+  { key:"doc", label:"Doc",      flav:"overfit total" },
+];
+
+/* ---- FMK : les trois verdicts (version polie de « Fuck Marry Kill ») ---- */
+const FMK = [
+  { key:"f", label:"Smash", emoji:"🔥", color:"#ff4d6d" },
+  { key:"m", label:"Marie", emoji:"💍", color:"#f2c018" },
+  { key:"k", label:"Tue",   emoji:"☠️", color:"#6b7a8f" },
+];
+
+/* ---- Tier list : de S (le top) à F (le fond) ---- */
+const TIERS = [
+  { key:"S", color:"#ffcf33" },
+  { key:"A", color:"#3ddc84" },
+  { key:"B", color:"#a3e635" },
+  { key:"C", color:"#facc15" },
+  { key:"D", color:"#fb923c" },
+  { key:"F", color:"#ff4d6d" },
+];
+
+/* ============================================================================
+   LES QUESTIONS (le sous-ensemble curé joué en salle).
+   Arc : on ouvre soft (Bouba/Kiki) → on monte doucement vers les valeurs →
+   on finit chaud et humain (« pourquoi es-tu ici? »).
+   Chaque `format` a son rendu :
+     binary  : 2 gros boutons, un tap = c'est déposé.
+     pick    : grille, choisis-en un.
+     tier    : tape S..F pour un sujet.
+     fmk      : assigne 3 cibles à 🔥/💍/☠️.
+     spectrum : glisse un curseur entre deux pôles.
+     text     : ≤ 3 mots, le seul champ à écrire.
+   Le « pourquoi? » n'est JAMAIS affiché : c'est la conversation qui le révèle.
+   ============================================================================ */
+const QUESTIONS = [
+  {
+    id:"bouba-kiki", format:"binary", eyebrow:"This or that",
+    text:"Bouba ou Kiki?", hint:"Aucune logique. Ton instinct, c'est tout.",
+    plabel:"Bouba/Kiki",
+    options:[
+      { key:"bouba", label:"Bouba", emoji:"🫧", color:"#8b5cf6" },
+      { key:"kiki",  label:"Kiki",  emoji:"⚡", color:"#f2c018" },
+    ],
+  },
+  {
+    id:"creature", format:"pick", eyebrow:"Pick your fighter",
+    text:"Quelle créature d'entraînement es-tu?", hint:"Celle qui te ressemble un vendredi soir.",
+    plabel:"Créature",
+    options:[
+      { key:"overfit",   label:"L'overfit",   emoji:"🎯", color:"#33d6c8", desc:"perfectionniste — marche juste sur ce qu'il connaît" },
+      { key:"underfit",  label:"L'underfit",  emoji:"😎", color:"#f4772e", desc:"chill, vibes, à peu près" },
+      { key:"hallucine", label:"L'halluciné", emoji:"🌈", color:"#e957a8", desc:"créatif — invente du contenu avec confiance" },
+      { key:"plateau",   label:"Le plateau",  emoji:"📉", color:"#5b8cff", desc:"burnout — apprend pus rien" },
+    ],
+  },
+  {
+    id:"smash-code", format:"binary", eyebrow:"Smash or pass",
+    text:"Laisser une IA écrire ton code au complet.", hint:"Ton projet. Toutes les lignes. Elle.",
+    plabel:"Smash/pass (IA écrit ton code)",
+    options:[
+      { key:"smash", label:"Smash", emoji:"🔥", color:"#ff4d6d" },
+      { key:"pass",  label:"Pass",  emoji:"✋", color:"#5b8cff" },
+    ],
+  },
+  {
+    id:"prompt-eng", format:"binary", eyebrow:"Surcoté / sous-coté",
+    text:"Le « prompt engineering ».", hint:"",
+    plabel:"« Prompt engineering »",
+    options:[
+      { key:"sur",  label:"Surcoté",   emoji:"📉", color:"#ff4d6d" },
+      { key:"sous", label:"Sous-coté", emoji:"📈", color:"#38e08f" },
+    ],
+  },
+  {
+    id:"sans-net-ia", format:"binary", eyebrow:"Tu préfères",
+    text:"Coder tout un projet…", hint:"Choisis ton enfer.",
+    plabel:"Coder sans…",
+    options:[
+      { key:"net", label:"Sans Internet", emoji:"🔌", color:"#5b8cff" },
+      { key:"ia",  label:"Sans IA",       emoji:"🧠", color:"#8b5cf6" },
+    ],
+  },
+  {
+    id:"tier-bac-zombie", format:"tier", eyebrow:"Tier list",
+    text:"Ton bac — {bac} — dans une apocalypse de zombies. Tu le classes à quel tier?",
+    hint:"Sois honnête. Ta table te regarde.",
+    plabel:"Bac (apocalypse zombie)",
+  },
+  {
+    id:"fmk-ia", format:"fmk", eyebrow:"FMK",
+    text:"🔥 Smash · 💍 Marie · ☠️ Tue. Assigne les trois.", hint:"",
+    plabel:"FMK",
+    targets:[
+      { key:"clippy",  label:"Clippy",                  emoji:"📎" },
+      { key:"chatgpt", label:"ChatGPT",                 emoji:"🤖" },
+      { key:"prof",    label:"Le prof qui interdit l'IA", emoji:"🧑‍🏫" },
+    ],
+  },
+  {
+    id:"rg-push-main", format:"binary", eyebrow:"Red flag / green flag",
+    text:"Un coéquipier qui « push direct sur main ».", hint:"",
+    plabel:"« push direct sur main »",
+    options:[
+      { key:"red",   label:"Red flag",   emoji:"🚩", color:"#ff4d6d" },
+      { key:"green", label:"Green flag", emoji:"🟢", color:"#38e08f" },
+    ],
+  },
+  {
+    id:"rg-ia-maman", format:"binary", eyebrow:"Red flag / green flag",
+    text:"Utiliser l'IA pour répondre aux messages de ta mère.", hint:"",
+    plabel:"IA qui répond à ta mère",
+    options:[
+      { key:"red",   label:"Red flag",   emoji:"🚩", color:"#ff4d6d" },
+      { key:"green", label:"Green flag", emoji:"🟢", color:"#38e08f" },
+    ],
+  },
+  {
+    id:"spectrum-techno", format:"spectrum", eyebrow:"Place-toi",
+    text:"Ton rapport à l'IA, en gros :", hint:"Glisse-toi où tu te situes vraiment.",
+    plabel:"Techno ↔ catastrophe",
+    poles:[
+      { label:"Technosolutionniste", short:"techno",     emoji:"🚀", color:"#33d6c8" },
+      { label:"Catastrophiste",      short:"catastrophe", emoji:"☄️", color:"#ff4d6d" },
+    ],
+    zones:[
+      "techno-optimiste à fond",
+      "plutôt techno-optimiste",
+      "pile au centre, ça dépend",
+      "plutôt catastrophiste",
+      "catastrophiste fini",
+    ],
+  },
+  {
+    id:"emploi-5ans", format:"binary", eyebrow:"We're so back / it's over",
+    text:"Le marché de l'emploi en info dans 5 ans.", hint:"",
+    plabel:"Emploi info dans 5 ans",
+    options:[
+      { key:"back", label:"We're so back", emoji:"🚀", color:"#38e08f" },
+      { key:"over", label:"It's over",     emoji:"💀", color:"#ff4d6d" },
+    ],
+  },
+  {
+    id:"pourquoi-ici", format:"text", eyebrow:"La vraie question",
+    text:"Pourquoi es-tu ici ce soir?", hint:"3 mots max. Honnête, pas poli.",
+    placeholder:"en 3 mots…", color:"#33d6c8",
+    plabel:"Ici ce soir",
+  },
+];
+
+/* ================= ÉTAT ================= */
+const LS_KEY = "cia-hottakes-v1";
+let state = { v:1, char:null, answers:{}, pos:0, started:false, screen:"home" };
+let editing = false;   // « modifier » : réouvre l'état question sur une réponse déjà déposée
+let fmkDraft = {};     // brouillon FMK avant dépôt
+let specVal = 50;      // position courante du curseur spectrum
+
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){ try{ const r = localStorage.getItem(LS_KEY); if(r) state = Object.assign(state, JSON.parse(r)); }catch(e){} }
+
+/* ================= PETITS OUTILS ================= */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function hexToRgb(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(x=>x+x).join(''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+function rgba(hex,a){ const [r,g,b]=hexToRgb(hex); return `rgba(${r},${g},${b},${a})`; }
+function inkFor(hex){ const [r,g,b]=hexToRgb(hex); return (0.299*r+0.587*g+0.114*b) > 150 ? "#0b1220" : "#ffffff"; }
+function mix(a,b,t){ const A=hexToRgb(a),B=hexToRgb(b); const c=A.map((x,i)=>Math.round(x+(B[i]-x)*t)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+function vibrate(){ if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(e){} } }
+
+function bacLabel(){ const b=BACS.find(x=>x.key===(state.char&&state.char.bac)); return b?b.label:""; }
+function anneeLabel(){ const a=ANNEES.find(x=>x.key===(state.char&&state.char.annee)); return a?a.label:""; }
+function fillTemplate(s){ return String(s).replace("{bac}",bacLabel()).replace("{annee}",anneeLabel()).replace("{prenom}",esc(state.char&&state.char.prenom||"")); }
+function zoneLabel(q,v){ const step=100/q.zones.length; return q.zones[Math.min(q.zones.length-1, Math.floor(v/step))]; }
+
+/* ================= NAVIGATION ================= */
+const screens = ["home","create","play","end"];
+function show(id){
+  screens.forEach(s => { document.getElementById(s).hidden = (s !== id); });
+  state.screen = id; save();
+  const el = document.getElementById(id); if(el) el.scrollTop = 0;
+}
+
+/* ================= CRÉATION DE PERSONNAGE ================= */
+function renderCreate(){
+  const pi = document.getElementById("prenomInput");
+  const createBtn = document.getElementById("createBtn");
+  let selBac   = state.char ? state.char.bac   : null;
+  let selAnnee = state.char ? state.char.annee : null;
+  pi.value = state.char ? (state.char.prenom||"") : "";
+
+  function markSel(container, el){ [...container.children].forEach(c => c.setAttribute("aria-pressed", c===el ? "true":"false")); }
+  function upd(){ createBtn.disabled = !(pi.value.trim() && selBac && selAnnee); }
+
+  const bw = document.getElementById("bacWrap"); bw.innerHTML = "";
+  BACS.forEach(b => {
+    const el = document.createElement("button");
+    el.className = "chip2"; el.setAttribute("aria-pressed", selBac===b.key ? "true":"false");
+    el.innerHTML = `<span>${b.label}</span>`;
+    el.onclick = () => { selBac = b.key; markSel(bw, el); upd(); };
+    bw.appendChild(el);
+  });
+
+  const aw = document.getElementById("anneeWrap"); aw.innerHTML = "";
+  ANNEES.forEach(a => {
+    const el = document.createElement("button");
+    el.className = "chip2"; el.setAttribute("aria-pressed", selAnnee===a.key ? "true":"false");
+    el.innerHTML = `<span>${a.label}</span><span class="flav">${a.flav}</span>`;
+    el.onclick = () => { selAnnee = a.key; markSel(aw, el); upd(); };
+    aw.appendChild(el);
+  });
+
+  pi.oninput = () => { if(state.char) state.char.prenom = pi.value; else state.char = { prenom:pi.value, bac:null, annee:null }; save(); upd(); };
+  createBtn.onclick = () => {
+    state.char = { prenom: pi.value.trim(), bac: selBac, annee: selAnnee };
+    state.answers = {}; state.pos = 0; state.started = true; editing = false;
+    save(); renderPlay(); show("play");
+  };
+  upd();
+}
+
+/* ================= LA BOUCLE ================= */
+const playEl = document.getElementById("play");
+const mainEl = document.getElementById("playMain");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+
+function setFlood(on, color){
+  if(on){ playEl.classList.add("flood"); playEl.style.setProperty("--fc", color); playEl.style.setProperty("--fi", inkFor(color)); }
+  else { playEl.classList.remove("flood"); }
+}
+
+function renderPlay(){
+  state.pos = Math.min(Math.max(0, state.pos), QUESTIONS.length - 1);
+  const q = QUESTIONS[state.pos];
+  const ans = state.answers[q.id];
+  const answered = (ans !== undefined) && !editing;
+
+  document.getElementById("whoName").textContent = state.char.prenom || "—";
+  document.getElementById("whoMeta").textContent = [bacLabel(), anneeLabel()].filter(Boolean).join(" · ");
+  document.getElementById("prog").textContent = (state.pos+1) + " / " + QUESTIONS.length;
+  document.getElementById("progFill").style.width = ((state.pos+1)/QUESTIONS.length*100) + "%";
+  prevBtn.hidden = (state.pos === 0);
+
+  if(!answered){
+    setFlood(false);
+    mainEl.className = "play-main";
+    mainEl.innerHTML = askHTML(q);
+    wireAsk(q);
+    nextBtn.hidden = true;
+  } else {
+    const last = (state.pos === QUESTIONS.length - 1);
+    nextBtn.hidden = false;
+    nextBtn.textContent = last ? "Voir mon profil →" : "Question suivante →";
+    nextBtn.onclick = last ? (()=>{ renderEnd(); show("end"); }) : (()=>{ state.pos++; editing=false; renderPlay(); });
+
+    if(q.format === "fmk"){
+      setFlood(false);
+      mainEl.className = "play-main ans";
+      mainEl.innerHTML = answeredHTML(q, fmkAnsInner(q, ans));
+    } else {
+      let color;
+      if(q.format === "spectrum") color = mix(q.poles[0].color, q.poles[1].color, ans/100);
+      else if(q.format === "text") color = q.color;
+      else if(q.format === "tier") color = TIERS.find(t => t.key === ans).color;
+      else color = q.options.find(o => o.key === ans).color;
+      setFlood(true, color);
+      mainEl.className = "play-main ans";
+      mainEl.innerHTML = answeredHTML(q, answeredInner(q, ans));
+    }
+    const mod = mainEl.querySelector('[data-act="modifier"]');
+    if(mod) mod.onclick = () => { editing = true; renderPlay(); };
+  }
+  save();
+}
+
+/* ---------- rendu de l'état QUESTION ---------- */
+function askHTML(q){
+  const head = `<p class="eyebrow">${esc(q.eyebrow)}</p><h2 class="q">${fillTemplate(q.text)}</h2>` +
+               (q.hint ? `<p class="fine">${esc(q.hint)}</p>` : "");
+  if(q.format === "binary"){
+    return head + `<div class="opts">` + q.options.map(o =>
+      `<button class="opt" data-key="${o.key}" style="--oc:${o.color};background:${rgba(o.color,.13)};border-color:${rgba(o.color,.55)}">
+         <span class="oemoji">${o.emoji}</span><span class="olabel">${esc(o.label)}</span></button>`).join("") + `</div>`;
+  }
+  if(q.format === "pick"){
+    return head + `<div class="picks">` + q.options.map(o =>
+      `<button class="pick" data-key="${o.key}" style="background:${rgba(o.color,.14)};border-color:${rgba(o.color,.55)}">
+         <span class="pemoji">${o.emoji}</span><span class="pname">${esc(o.label)}</span><span class="pdesc">${esc(o.desc)}</span></button>`).join("") + `</div>`;
+  }
+  if(q.format === "tier"){
+    return head + `<div class="tiers">` + TIERS.map(t =>
+      `<button class="tier-btn" data-key="${t.key}" style="background:${rgba(t.color,.16)};border-color:${rgba(t.color,.65)};color:${t.color}">${t.key}</button>`).join("") + `</div>`;
+  }
+  if(q.format === "fmk"){
+    return head + `<div class="fmk-list">` + q.targets.map(t =>
+      `<div class="fmk-row"><span class="fmk-target">${t.emoji} ${esc(t.label)}</span><span class="fmk-pills">` +
+      FMK.map(v => `<button class="fmk-pill" data-t="${t.key}" data-v="${v.key}" style="--vc:${v.color}" aria-pressed="false" aria-label="${v.label} ${esc(t.label)}">${v.emoji}</button>`).join("") +
+      `</span></div>`).join("") + `</div><button class="btn primary deposit" id="fmkDeposit" disabled>Déposer ma réponse →</button>`;
+  }
+  if(q.format === "spectrum"){
+    const p0=q.poles[0], p1=q.poles[1];
+    return head + `<div class="spec-wrap">
+        <div class="spec-live" id="specLive"></div>
+        <div class="spec-track" id="specTrack" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="${esc(p0.label)} à ${esc(p1.label)}" style="background:linear-gradient(90deg,${p0.color},${p1.color})">
+          <div class="spec-thumb" id="specThumb"></div>
+        </div>
+        <div class="spec-poles"><span>${p0.emoji} ${esc(p0.label)}</span><span>${esc(p1.label)} ${p1.emoji}</span></div>
+      </div><button class="btn primary deposit" id="specDeposit">C'est ma position →</button>`;
+  }
+  if(q.format === "text"){
+    return head + `<input class="text-input big" id="answerText" type="text" maxlength="42" placeholder="${esc(q.placeholder||'…')}" autocomplete="off" enterkeyhint="done">
+      <button class="btn primary deposit" id="textDeposit" disabled>Déposer →</button>`;
+  }
+  return head;
+}
+
+function wireAsk(q){
+  const commit = () => { editing = false; vibrate(); save(); renderPlay(); };
+
+  if(q.format === "binary" || q.format === "pick" || q.format === "tier"){
+    mainEl.querySelectorAll("[data-key]").forEach(b =>
+      b.onclick = () => { state.answers[q.id] = b.getAttribute("data-key"); commit(); });
+    return;
+  }
+
+  if(q.format === "fmk"){
+    fmkDraft = Object.assign({}, state.answers[q.id] || {});
+    const pills = [...mainEl.querySelectorAll(".fmk-pill")];
+    const dep = mainEl.querySelector("#fmkDeposit");
+    const refresh = () => {
+      pills.forEach(p => p.setAttribute("aria-pressed", fmkDraft[p.dataset.t] === p.dataset.v ? "true":"false"));
+      dep.disabled = Object.keys(fmkDraft).length !== 3;
+    };
+    pills.forEach(p => p.onclick = () => {
+      const t = p.dataset.t, v = p.dataset.v, old = fmkDraft[t];
+      for(const k in fmkDraft){ if(k !== t && fmkDraft[k] === v){ if(old) fmkDraft[k] = old; else delete fmkDraft[k]; } }
+      fmkDraft[t] = v; vibrate(); refresh();
+    });
+    dep.onclick = () => { if(Object.keys(fmkDraft).length === 3){ state.answers[q.id] = Object.assign({}, fmkDraft); commit(); } };
+    refresh();
+    return;
+  }
+
+  if(q.format === "spectrum"){
+    specVal = (state.answers[q.id] !== undefined) ? state.answers[q.id] : 50;
+    const track = mainEl.querySelector("#specTrack");
+    const thumb = mainEl.querySelector("#specThumb");
+    const live  = mainEl.querySelector("#specLive");
+    const setV = (v) => {
+      specVal = Math.max(0, Math.min(100, Math.round(v)));
+      thumb.style.left = specVal + "%";
+      live.textContent = zoneLabel(q, specVal);
+      track.setAttribute("aria-valuenow", specVal);
+    };
+    const fromEvent = (e) => { const r = track.getBoundingClientRect(); setV((e.clientX - r.left) / r.width * 100); };
+    track.addEventListener("pointerdown", e => { track.setPointerCapture(e.pointerId); fromEvent(e); });
+    track.addEventListener("pointermove", e => { if(e.buttons) fromEvent(e); });
+    track.addEventListener("keydown", e => {
+      if(e.key === "ArrowLeft" || e.key === "ArrowDown"){ setV(specVal - 5); e.preventDefault(); }
+      if(e.key === "ArrowRight" || e.key === "ArrowUp"){ setV(specVal + 5); e.preventDefault(); }
+    });
+    mainEl.querySelector("#specDeposit").onclick = () => { state.answers[q.id] = specVal; commit(); };
+    setV(specVal);
+    return;
+  }
+
+  if(q.format === "text"){
+    const inp = mainEl.querySelector("#answerText");
+    const dep = mainEl.querySelector("#textDeposit");
+    inp.value = state.answers[q.id] || "";
+    const upd = () => dep.disabled = (inp.value.trim() === "");
+    inp.oninput = upd;
+    inp.onkeydown = e => { if(e.key === "Enter" && inp.value.trim()){ e.preventDefault(); dep.click(); } };
+    dep.onclick = () => { state.answers[q.id] = inp.value.trim(); commit(); };
+    upd();
+    setTimeout(() => { try{ inp.focus(); }catch(e){} }, 60);
+    return;
+  }
+}
+
+/* ---------- rendu de l'état RÉPONSE DÉPOSÉE ---------- */
+function answeredHTML(q, inner){
+  return `<p class="flood-eyebrow">réponse déposée</p>
+    <p class="flood-q">${fillTemplate(q.text)}</p>
+    ${inner}
+    <p class="flood-nudge">→ pis… <b>pourquoi?</b> 👀</p>
+    <button class="flood-modify" data-act="modifier">modifier</button>`;
+}
+function answeredInner(q, ans){
+  if(q.format === "text")
+    return `<div class="flood-answer"><div class="flood-label ftext">${esc(ans)}</div></div>`;
+  if(q.format === "tier")
+    return `<div class="flood-answer"><div class="flood-emoji tier-big">${esc(ans)}</div><div class="flood-label">tier ${esc(ans)}</div></div>`;
+  if(q.format === "spectrum"){
+    const p0=q.poles[0], p1=q.poles[1];
+    return `<div class="ans-spec">
+       <div class="ans-spec-label">${esc(zoneLabel(q, ans))}</div>
+       <div class="spec-track ro" style="background:linear-gradient(90deg,${p0.color},${p1.color})"><div class="spec-thumb" style="left:${ans}%"></div></div>
+       <div class="spec-poles"><span>${p0.emoji} ${esc(p0.short)}</span><span>${esc(p1.short)} ${p1.emoji}</span></div>
+     </div>`;
+  }
+  const o = q.options.find(x => x.key === ans);
+  return `<div class="flood-answer"><div class="flood-emoji">${o.emoji}</div><div class="flood-label">${esc(o.label)}</div></div>`;
+}
+function fmkAnsInner(q, ans){
+  const rows = FMK.map(v => {
+    const tk = Object.keys(ans).find(k => ans[k] === v.key);
+    const t = q.targets.find(x => x.key === tk);
+    return `<div class="ans-fmk-row"><span class="ans-fmk-verdict" style="color:${v.color}">${v.emoji} ${v.label}</span><span class="ans-fmk-target">${t ? esc(t.label) : "—"}</span></div>`;
+  }).join("");
+  return `<div class="ans-fmk">${rows}</div>`;
+}
+
+/* ================= PROFIL FINAL ================= */
+function pval(q, ans){
+  switch(q.format){
+    case "binary":
+    case "pick":     return q.options.find(o => o.key === ans).label;
+    case "tier":     return "tier " + ans;
+    case "spectrum": return zoneLabel(q, ans);
+    case "text":     return ans;
+    case "fmk": {
+      const by = {}; Object.keys(ans).forEach(tk => by[ans[tk]] = q.targets.find(t => t.key === tk).label);
+      return `🔥 ${by.f} · 💍 ${by.m} · ☠️ ${by.k}`;
+    }
+  }
+  return "";
+}
+function profileText(){
+  const c = state.char || {};
+  const lines = [`🧊 HOT TAKES — ${c.prenom||"?"} (${bacLabel()} · ${anneeLabel()})`];
+  // les ouvertures « texte » d'abord (c'est le plus chaud)
+  QUESTIONS.forEach(q => { if(q.format === "text" && state.answers[q.id] !== undefined) lines.push(`${q.plabel} : ${pval(q, state.answers[q.id])}`); });
+  // le reste, groupé 2 par ligne pour rester compact ; FMK et spectrum sur leur propre ligne
+  let buf = [];
+  const flush = () => { if(buf.length){ lines.push(buf.join("   ·   ")); buf = []; } };
+  QUESTIONS.forEach(q => {
+    const ans = state.answers[q.id];
+    if(ans === undefined || q.format === "text") return;
+    const chip = `${q.plabel} : ${pval(q, ans)}`;
+    if(q.format === "fmk" || q.format === "spectrum"){ flush(); lines.push(chip); }
+    else { buf.push(chip); if(buf.length === 2) flush(); }
+  });
+  flush();
+  return lines.join("\n");
+}
+function renderEnd(){
+  document.getElementById("profileBox").textContent = profileText();
+  const btn = document.getElementById("copyBtn"); btn.textContent = "Copier mon profil";
+}
+async function copyProfile(){
+  const txt = profileText();
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }
+  catch(e){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      ok = document.execCommand("copy"); document.body.removeChild(ta);
+    }catch(e2){ ok = false; }
+  }
+  vibrate();
+  const btn = document.getElementById("copyBtn");
+  btn.textContent = ok ? "Copié! ✓" : "Copie manuelle (sélectionne ↑)";
+  setTimeout(() => { btn.textContent = "Copier mon profil"; }, 1900);
+}
+
+/* ================= RÉGLAGES ================= */
+const sheet = document.getElementById("sheet");
+function openSheet(){
+  const grid = document.getElementById("jumpGrid"); grid.innerHTML = "";
+  QUESTIONS.forEach((q, i) => {
+    const b = document.createElement("button");
+    b.className = "jump" + (state.answers[q.id] !== undefined ? " done" : "");
+    b.textContent = i + 1;
+    b.setAttribute("aria-current", i === state.pos ? "true":"false");
+    b.onclick = () => { state.pos = i; editing = false; closeSheet(); renderPlay(); show("play"); };
+    grid.appendChild(b);
+  });
+  sheet.hidden = false;
+}
+function closeSheet(){ sheet.hidden = true; }
+
+function hardReset(){
+  state = { v:1, char:null, answers:{}, pos:0, started:false, screen:"home" };
+  editing = false; fmkDraft = {}; specVal = 50;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  closeSheet(); show("home");
+}
+
+/* ================= CÂBLAGE STATIQUE ================= */
+document.getElementById("startBtn").onclick = () => { renderCreate(); show("create"); };
+prevBtn.onclick = () => { if(state.pos > 0){ state.pos--; editing = false; renderPlay(); } };
+document.getElementById("gearBtn").onclick = openSheet;
+document.getElementById("sheetClose").onclick = closeSheet;
+document.getElementById("sheetReset").onclick = hardReset;
+document.getElementById("sheetProfile").onclick = () => { closeSheet(); renderEnd(); show("end"); };
+sheet.addEventListener("click", e => { if(e.target === sheet) closeSheet(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !sheet.hidden) closeSheet(); });
+document.getElementById("copyBtn").onclick = copyProfile;
+document.getElementById("againBtn").onclick = hardReset;
+
+/* ================= DÉMARRAGE ================= */
+load();
+if(state.started && state.char){
+  if(state.screen === "end"){ renderEnd(); show("end"); }
+  else { renderPlay(); show("play"); }
+} else {
+  show("home");
+}
+</script>
+</body>
+</html>
