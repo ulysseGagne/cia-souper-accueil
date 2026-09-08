@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08111d">
-<meta name="description" content="Fishy — un jeu de bluff pour le souper d'accueil du CIA (Club d'Intelligence Artificielle, Université Laval).">
-<title>Fishy</title>
+<meta name="description" content="The Bluff Game — un jeu de bluff pour le souper d'accueil du CIA (Club d'Intelligence Artificielle, Université Laval).">
+<title>The Bluff Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -87,6 +87,9 @@
     font-size:clamp(76px,26vw,150px);margin:2px 0 0;
   }
   .wordmark .dot{color:var(--accent)}
+  .wordmark.stack{display:flex;flex-direction:column;align-items:center;line-height:.86;margin-top:2px}
+  .wordmark.stack .lede{font-size:clamp(26px,8vw,44px);letter-spacing:-.02em}
+  .wordmark.stack .big{font-size:clamp(60px,20vw,124px);letter-spacing:-.04em;margin:2px 0}
   .tagline{font-family:var(--mono);font-size:14.5px;line-height:1.55;color:var(--ink-dim);margin:0;max-width:26ch}
   .home-cta{margin-top:6px;min-width:min(320px,80vw)}
 
@@ -202,8 +205,16 @@
     line-height:1.02;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:.4ch;
   }
   .reveal-text{font-family:var(--mono);font-size:15px;line-height:1.62;margin:0;color:var(--ink)}
+  .reveal-partner{font-family:var(--mono);font-weight:600;font-size:12.5px;letter-spacing:.02em;color:var(--ink-dim);margin:0;
+    padding-top:12px;border-top:1px solid var(--line)}
+  .reveal-partner b{color:var(--accent);font-weight:700}
   .score-actions{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:440px}
   .score-actions .btn{width:100%}
+  /* CTA formulaire : collee au bas de l'ecran, pleine largeur, impossible a manquer */
+  .cta-form{
+    margin-top:auto;width:100%;max-width:440px;text-decoration:none;
+    text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.42);
+  }
 
   /* ---------- feuille de réglages ---------- */
   .sheet{
@@ -250,8 +261,12 @@
   <!-- ACCUEIL -->
   <section id="home" class="screen center">
     <div class="home-roles" aria-hidden="true">🧐&nbsp;&nbsp;🤓&nbsp;&nbsp;🥸</div>
-    <h1 class="wordmark">Fishy<span class="dot">.</span></h1>
-    <p class="tagline">Un jeu de bluff.</p>
+    <h1 class="wordmark stack">
+      <span class="lede">The</span>
+      <span class="big">Bluff</span>
+      <span class="lede">Game<span class="dot">.</span></span>
+    </h1>
+    <p class="tagline">Démasque les menteurs.</p>
     <button class="btn primary home-cta" data-go="setupN">Commencer</button>
   </section>
 
@@ -310,11 +325,13 @@
       <p class="reveal-label">Le vrai projet</p>
       <p class="reveal-head"><span id="revEmoji">✈️</span><span id="revName">Projet</span></p>
       <p class="reveal-text" id="revText"></p>
+      <p class="reveal-partner" id="revPartner" hidden></p>
     </div>
     <div class="score-actions">
       <button class="btn primary" id="nextBtn">Tour suivant →</button>
       <button class="link" id="resetBtn">Recommencer</button>
     </div>
+    <a class="btn primary cta-form" id="projectCta" href="https://forms.cloud.microsoft/r/np4xP3HYBf" target="_blank" rel="noopener" hidden>Embarque dans un projet →</a>
   </section>
 
   <!-- RÉGLAGES -->
@@ -373,7 +390,8 @@ const PROJECTS = [
     reveal:`FlapEEG, c'est jouer à Flappy Bird… par la pensée. L'équipe code le jeu de zéro, puis le branche à un casque EEG qui capte l'activité électrique du cerveau pour détecter ton intention de faire battre des ailes. Une vraie interface cerveau-machine, transformée en jeu vidéo.` },
   { emoji:"🩸", name:"HemoMentor",
     answer:`Un assistant intelligent qui comprend l'interface d'une machine d'hémolyse et guide l'utilisateur étape par étape.`,
-    reveal:`Les interfaces des appareils médicaux peuvent être intimidantes, surtout pour les personnes âgées ou avec des limitations. HemoMentor est un assistant intelligent qui « lit » l'écran de la machine et guide l'usager étape par étape. En combinant vision par ordinateur et modèles vision-langage, tu peux demander « où est-ce que j'appuie pour continuer? » : le système pointe le bon bouton, puis vérifie avec la caméra que ton doigt s'en approche. Un projet qui vise une publication scientifique.` },
+    reveal:`Les interfaces des appareils médicaux peuvent être intimidantes, surtout pour les personnes âgées ou avec des limitations. HemoMentor est un assistant intelligent qui « lit » l'écran de la machine et guide l'usager étape par étape. En combinant vision par ordinateur et modèles vision-langage, tu peux demander « où est-ce que j'appuie pour continuer? » : le système pointe le bon bouton, puis vérifie avec la caméra que ton doigt s'en approche. Un projet qui vise une publication scientifique.`,
+    partner:{ lead:"En partenariat avec", name:"Utili-M" } },
   { emoji:"🚗", name:"F1 Tenth",
     answer:`Une voiture de course miniature pilotée avec les gestes de la main, grâce à un bracelet qui mesure l'activité musculaire (EMG).`,
     reveal:`F1 Tenth (alias F1-Jedi) : piloter une voiture de course miniature avec les gestes de ta main. Un bracelet EMG mesure l'activité de tes muscles — fléchir le pouce accélère, tourner le poignet dirige — et le tout est converti en commandes. Astuce maligne : l'équipe s'entraîne d'abord dans le jeu TrackMania, en simulation, avant de risquer la vraie voiture.` },
@@ -385,7 +403,8 @@ const PROJECTS = [
     reveal:`L'équipe Drone veut lancer une compétition interuniversitaire de laser tag… entre drones autonomes. Ça demande un système d'armement laser « production ready » : un circuit imprimé maison (pas juste un Arduino), des capteurs infrarouges à 180°, un microcontrôleur embarqué. Et un ordinateur central qui garde l'état de la partie pour empêcher la triche et afficher un classement en direct.` },
   { emoji:"🤖", name:"Poppy Humanoid",
     answer:`Un robot humanoïde qui apprend à marcher, grâce à une IA entraînée en simulation avant d'être testée sur le vrai robot.`,
-    reveal:`Apprendre à marcher à un robot humanoïde, c'est tout un défi : le robot Poppy compte 25 moteurs à coordonner en même temps. L'équipe utilise l'apprentissage par renforcement (PyTorch, OpenAI Gym) pour entraîner l'IA d'abord en simulation, puis transférer ce qu'elle a appris sur le vrai robot. Chaque décision doit synchroniser plusieurs articulations à la fois.` },
+    reveal:`Apprendre à marcher à un robot humanoïde, c'est tout un défi : le robot Poppy compte 25 moteurs à coordonner en même temps. L'équipe utilise l'apprentissage par renforcement (PyTorch, OpenAI Gym) pour entraîner l'IA d'abord en simulation, puis transférer ce qu'elle a appris sur le vrai robot. Chaque décision doit synchroniser plusieurs articulations à la fois.`,
+    partner:{ lead:"Sponsorisé par", name:"Vooban" } },
 ];
 
 const TOTAL_ROUNDS = 9; // une partie = les 9 projets
@@ -519,15 +538,20 @@ function renderScore(){
   document.getElementById("revEmoji").textContent = proj.emoji;
   document.getElementById("revName").textContent = proj.name;
   document.getElementById("revText").textContent = proj.reveal;
+  const revP = document.getElementById("revPartner");
+  if(proj.partner){ revP.textContent=""; revP.append(document.createTextNode(proj.partner.lead+" ")); const n=document.createElement("b"); n.textContent=proj.partner.name; revP.append(n); revP.hidden=false; }
+  else { revP.hidden=true; }
   document.getElementById("reveal").hidden = false;
 
   const nextBtn = document.getElementById("nextBtn");
   const resetBtn = document.getElementById("resetBtn");
   if(final){
     nextBtn.hidden = true;
+    document.getElementById("projectCta").hidden = false;
     resetBtn.textContent = "Nouvelle partie";
-    resetBtn.className = "btn primary";
+    resetBtn.className = "link";
   } else {
+    document.getElementById("projectCta").hidden = true;
     nextBtn.hidden = false;
     resetBtn.textContent = "Recommencer";
     resetBtn.className = "link";
