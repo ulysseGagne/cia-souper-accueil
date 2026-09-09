@@ -1,8 +1,8 @@
-# Fishy 🐟
+# The Bluff Game 🥸
 
 Jeu de bluff — l'activité de présentation des projets du **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval). Adaptation maison de *Sounds Fishy*.
 
-**Page en ligne : https://ulyssegagne.github.io/cia-fishy/**
+**Page en ligne : https://ulyssegagne.github.io/cia-bluff/**
 
 *À projeter en salle : chaque personne ouvre la page sur son téléphone, choisit le nombre de joueurs à sa table, puis son numéro. Le téléphone devient son écran secret pour la partie.*
 
