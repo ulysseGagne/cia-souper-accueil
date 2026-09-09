@@ -54,14 +54,18 @@
     font-size:clamp(50px,17.5vw,132px);margin:0;color:#fff;
   }
   .home .title .bang{color:var(--alarm)}
+  .home .tag{
+    font-family:var(--mono);font-weight:600;font-size:clamp(13px,3.7vw,16px);
+    letter-spacing:.01em;line-height:1.35;color:#fff;margin:0;
+  }
   .start{
-    margin-top:5px;border:none;border-radius:14px;padding:16px 28px;color:#fff;cursor:pointer;
+    margin-top:5px;border:none;border-radius:999px;padding:15px 30px;color:#0c0e13;cursor:pointer;
     font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em;
-    background:var(--alarm);
+    background:#fff;
     transition:transform .09s ease;
   }
   .start:active{transform:scale(.97)}
-  .start:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .start:focus-visible{outline:3px solid var(--alarm);outline-offset:3px}
 
   .back{
     position:absolute;z-index:5;
@@ -184,7 +188,8 @@
   </div>
   <div class="home-copy">
     <h1 class="title">Coupable<span class="bang">!</span></h1>
-    <button class="start" id="startBtn">Aligner les suspects &rarr;</button>
+    <p class="tag">Un innocent de trop.</p>
+    <button class="start" id="startBtn">Voir les suspects</button>
   </div>
 </section>
 
