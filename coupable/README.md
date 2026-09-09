@@ -1,8 +1,8 @@
-# À qui le fun fact? 🎨
+# Coupable! 🔴
 
 Manette de vote pour téléphone — le jeu de présentation des leaders du **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval).
 
-**Page en ligne : https://ulyssegagne.github.io/cia-paddle/**
+**Page en ligne : https://ulyssegagne.github.io/cia-coupable/**
 
 <img src="qr.png" alt="Code QR vers la manette" width="240">
 
