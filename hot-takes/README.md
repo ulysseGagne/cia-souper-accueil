@@ -1,8 +1,10 @@
 # Hot Takes 🌶️
 
-*Profile-card speed dating* — l'activité de présentation des **membres** au **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval). Le 3e petit frère de [The Bluff Game](https://ulyssegagne.github.io/cia-bluff/) (les projets) et [Coupable!](https://ulyssegagne.github.io/cia-coupable/) (les leaders) — même ADN de famille, mais **sa propre identité** : claire, chaude, vibrante (The Bluff Game joue le bleu roi; ici c'est le feu).
+*Profile-card speed dating* — l'activité de présentation des **membres** au **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval). Le 3e petit frère de [The Bluff Game](../bluff/) (les projets) et [Coupable!](../coupable/) (les leaders) — même ADN de famille, mais **sa propre identité** : claire, chaude, vibrante (The Bluff Game joue le bleu roi; ici c'est le feu).
 
-**Page en ligne : https://ulyssegagne.github.io/cia-hot-takes/**
+**Page en ligne : https://ulyssegagne.github.io/cia-souper-accueil/hot-takes/**
+
+> Un des trois jeux de l'[app du souper](../README.md). Ce README vient du dépôt d'origine du jeu, `cia-hot-takes`, fusionné ici le 11 décembre 2026 avec tout son historique. Il décrit la version d'origine, à 14 questions; celle jouée au souper (l'`index.html` de ce dossier) en a 11, dont quelques nouvelles, et ouvre le fil Discord pour y coller le profil.
 
 *À projeter en salle : chaque personne ouvre la page sur son téléphone, se fait une carte, puis répond à une question par ronde. À chaque rotation de tablée, une nouvelle question, une nouvelle discussion.*
 

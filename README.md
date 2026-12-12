@@ -59,9 +59,11 @@ Chaque jeu présente une facette du Club :
 
 Une **flèche de retour au menu** est présente dans chaque jeu (en haut à **gauche** sur l'accueil du jeu; en haut à **droite** à la **fin** de la partie — Coupable! n'a pas d'écran de fin, donc seulement la flèche d'accueil). **The Bluff Game** accepte des tables de **4 à 7 joueurs**.
 
+Chaque jeu a son **README** : les règles, et comment en modifier le contenu ([Hot Takes](hot-takes/README.md) · [Coupable!](coupable/README.md) · [The Bluff Game](bluff/README.md)).
+
 ## 🖥️ Mode présentation (projecteur)
 
-Ajout local à cette app maîtresse (absent des dépôts individuels). Sur l'ordi du projecteur : ouvrir l'app, **triple-cliquer sur le pied de page** de l'accueil, taper le mot de passe **`cia`**. Les quatre phrases de l'accueil (« Présentation du club », « Trois jeux… », « Rencontres », « Poutine gratuite ») deviennent des **décks de diapos** projetables (logo + mission, QR de l'app, partenaires / responsable / équipe, prochaine activité + QR AWS). En prime :
+Ajout propre à l'app maîtresse (absent des versions d'origine des jeux). Sur l'ordi du projecteur : ouvrir l'app, **triple-cliquer sur le pied de page** de l'accueil, taper le mot de passe **`cia`**. Les quatre phrases de l'accueil (« Présentation du club », « Trois jeux… », « Rencontres », « Poutine gratuite ») deviennent des **décks de diapos** projetables (logo + mission, QR de l'app, partenaires / responsable / équipe, prochaine activité + QR AWS). En prime :
 
 - **Coupable!** devient une série de diapos (fun fact → la couleur du coupable remplit l'écran), dans l'ordre de la clé animateur.
 - **The Bluff Game** ajoute l'exemple des règles (2 tours joués, révélation **blanc = bonne réponse / noir = fausse**).
@@ -70,6 +72,8 @@ Le drapeau est **local à l'appareil** (`localStorage`, clé `cia-present`) : le
 
 ## 🧩 Architecture
 
-Dépôt **autonome**, pages statiques (HTML/CSS/JS), zéro dépendance sauf les polices Google (Bricolage Grotesque, IBM Plex Mono). L'accueil (`index.html`) est *inspiré de* l'affiche « Trois jeux, une poutine » et porte le mode présentation + les décks; les images vivent dans `assets/`, le QR de l'app dans `qr.svg`, le QR des formations AWS dans `assets/qr-aws.svg`. Les jeux vivent dans leurs sous-dossiers (`hot-takes/`, `coupable/`, `bluff/`) — des **copies** des dépôts individuels ([`cia-hot-takes`](https://github.com/ulysseGagne/cia-hot-takes) · [`cia-coupable`](https://github.com/ulysseGagne/cia-coupable) · [`cia-bluff`](https://github.com/ulysseGagne/cia-bluff)), avec en plus la flèche de retour et les ajouts du mode présentation.
+Dépôt **autonome**, pages statiques (HTML/CSS/JS), zéro dépendance sauf les polices Google (Bricolage Grotesque, IBM Plex Mono). L'accueil (`index.html`) est *inspiré de* l'affiche « Trois jeux, une poutine » et porte le mode présentation + les décks; les images vivent dans `assets/`, le QR de l'app dans `qr.svg`, le QR des formations AWS dans `assets/qr-aws.svg`. Les jeux vivent dans leurs sous-dossiers (`hot-takes/`, `coupable/`, `bluff/`), chacun avec son `README.md` (les règles, comment le modifier); `hot-takes/` garde aussi sa banque de questions (`questions.md`) et la réécriture des questions de l'an passé (`a25-rewrite.md`).
+
+**L'historique des jeux est ici.** Chaque jeu est né dans son propre dépôt (`cia-hot-takes`, `cia-coupable`, `cia-bluff`), puis a été copié dans l'app avec la flèche de retour et les ajouts du mode présentation. Le 11 décembre 2026, ces trois dépôts ont été fusionnés dans celui-ci, avec tout leur historique : `git log -- hot-takes/` remonte au premier commit du jeu.
 
 Les liens sont **relatifs** (`./hot-takes/`, `../`) : rien n'est codé en dur, tout fonctionne sous le sous-chemin `/cia-souper-accueil/` de GitHub Pages. Hébergé depuis `main`.

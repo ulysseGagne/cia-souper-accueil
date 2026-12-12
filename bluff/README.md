@@ -2,7 +2,9 @@
 
 Jeu de bluff — l'activité de présentation des projets du **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval). Adaptation maison de *Sounds Fishy*.
 
-**Page en ligne : https://ulyssegagne.github.io/cia-bluff/**
+**Page en ligne : https://ulyssegagne.github.io/cia-souper-accueil/bluff/**
+
+> Un des trois jeux de l'[app du souper](../README.md). Ce README vient du dépôt d'origine du jeu, `cia-bluff`, fusionné ici le 11 décembre 2026 avec tout son historique.
 
 *À projeter en salle : chaque personne ouvre la page sur son téléphone, choisit le nombre de joueurs à sa table, puis son numéro. Le téléphone devient son écran secret pour la partie.*
 

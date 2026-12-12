@@ -2,11 +2,13 @@
 
 Manette de vote pour téléphone — le jeu de présentation des leaders du **Souper d'accueil du CIA** (Club d'Intelligence Artificielle, Université Laval).
 
-**Page en ligne : https://ulyssegagne.github.io/cia-coupable/**
+**Page en ligne : https://ulyssegagne.github.io/cia-souper-accueil/coupable/**
 
-<img src="qr.png" alt="Code QR vers la manette" width="240">
+> Un des trois jeux de l'[app du souper](../README.md). Ce README vient du dépôt d'origine du jeu, `cia-coupable`, fusionné ici le 11 décembre 2026 avec tout son historique.
 
-*Projetez ce code QR : un scan ouvre la manette sur le téléphone de chaque personne.*
+<img src="../qr.svg" alt="Code QR vers l'app du souper" width="240">
+
+*Projetez ce code QR : un scan ouvre l'app du souper sur le téléphone de chaque personne, et Coupable! est à un tap.*
 
 ---
 
@@ -46,7 +48,7 @@ const LEADERS = [
 
 Change les prénoms, rôles ou couleurs (hex), pousse sur `main`, et GitHub Pages se met à jour tout seul. Le texte noir/blanc s'ajuste automatiquement selon la couleur.
 
-> ⚠️ Le code QR (`qr.png`) encode l'URL ci-dessus. Si le dépôt est **renommé** ou **transféré** (p. ex. vers `cia-ulaval`), l'URL change et il faut **régénérer le QR**.
+> ⚠️ Le code QR ([`qr.svg`](../qr.svg), à la racine) encode l'URL de l'app. Si le dépôt est **renommé** ou **transféré** (p. ex. vers `cia-ulaval`), l'URL change et il faut **régénérer le QR**.
 
 ## Technique
 
