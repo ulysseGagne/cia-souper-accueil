@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un jeu pour présenter les projets du Club d’IA</title>
+<meta name="description" content="Trois manches du jeu joué par 90 personnes au souper d’accueil du Club d’IA de l’Université Laval, à essayer seul.">
+<meta property="og:title" content="Un jeu pour présenter les projets du Club d’IA">
+<meta property="og:description" content="Trois manches du jeu joué par 90 personnes au souper d’accueil du Club d’IA de l’Université Laval, à essayer seul.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd23f'/%3E%3Cg fill='%23fff' stroke='%23222' stroke-width='5'%3E%3Ccircle cx='21' cy='28' r='9'/%3E%3Ccircle cx='43' cy='28' r='9'/%3E%3C/g%3E%3Cpath d='M32 45C25 38 14 42 11 49c8 5 17 4 21-1 4 5 13 6 21 1-3-7-14-11-21-4z' fill='%23222'/%3E%3C/svg%3E">
+<style>
+  /* Le même code du début à la fin : blanc, ça se touche; foncé, quelqu’un parle;
+     jaune, c’est ce que la table croit vrai. */
+  :root {
+    --papier: #fff; --encre: #222; --doux: #5c5c5c;
+    --table: #1b5e4c; --ombre: rgba(0, 0, 0, .25); --jaune: #ffd23f;
+    --bord: max(1.25rem, (100vw - 46rem) / 2); --courbe: clamp(.75rem, 3vw, 2.75rem);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--papier); color: var(--encre); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+    font: 1.0625rem/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  h1, h2, p, ul { margin: 0; }
+  ul { padding: 0; list-style: none; }
+
+  .titre { padding: clamp(1.1rem, 4vh, 2.75rem) var(--bord) calc(var(--courbe) + .9rem); }
+  h1 { font-size: clamp(1.65rem, 1.1rem + 2.3vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  .faits { margin-top: .55rem; color: var(--doux); font-size: clamp(.95rem, .9rem + .2vw, 1rem); }
+  .faits span { display: inline-block; }
+  .faits span:not(:last-child)::after { content: "\00a0·"; }
+
+  /* La table */
+  .table {
+    flex: 1; position: relative; display: flex; flex-direction: column; font-size: clamp(1.0625rem, .95rem + .35vw, 1.25rem);
+    padding: clamp(.9rem, 2.4vh, 1.75rem) var(--bord) 1.25rem; background: var(--table); color: #fff;
+  }
+  .table::before { /* son bord, un peu rond */
+    content: ""; position: absolute; inset: auto 0 calc(100% - 1px); height: var(--courbe);
+    background: inherit; clip-path: ellipse(54% 100% at 50% 100%);
+  }
+  .manche { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .manche > * { animation: arrive .25s backwards; }
+  .compte { position: absolute; top: clamp(.9rem, 2.4vh, 1.75rem); right: var(--bord); font-size: .875rem; opacity: .8; }
+  .contexte { padding-right: 2.5rem; text-wrap: pretty; }
+  h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; outline: 0; }
+  .role h2 { padding-right: 2.5rem; }
+  .consigne { font-weight: 600; }
+
+  .qui { display: flex; align-items: center; gap: .75rem; }
+  .visage { flex: none; width: 3.25rem; height: 3.25rem; }
+  .visage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .reponses, .miennes li { display: grid; gap: .6rem; }
+  .bulle {
+    flex: 1; min-height: 3.25rem; padding: .8rem 1.1rem; border-radius: .35rem 1.3rem 1.3rem 1.3rem;
+    background: var(--ombre); text-align: left; text-wrap: pretty; transition: background .15s;
+  }
+  button {
+    margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .reponse { width: 100%; border-radius: 1.3rem; transition: transform .1s; }
+  .reponse .bulle { background: #fff; color: var(--encre); font-weight: 600; }
+  .miennes .bulle { border-radius: 1.3rem 1.3rem .35rem 1.3rem; }
+  .miennes .retour .bulle { border-radius: .35rem 1.3rem 1.3rem 1.3rem; }
+  .reponse:active { transform: scale(.985); }
+  .reponse[aria-disabled] { cursor: default; transform: none; }
+  :is(button, a):focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; }
+
+  .crue .bulle, .reponse.crue .bulle { background: var(--jaune); color: var(--encre); font-weight: 600; }
+  .pas-crue .bulle, .gagnee .reponse:not(.crue) .bulle {
+    background: none; color: rgba(255, 255, 255, .82); font-weight: 400; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35);
+  }
+  .bluff .bulle { text-decoration: line-through; }
+  @media (hover: hover) {
+    .reponse:not([aria-disabled]):hover .bulle, .suivant:hover { background: #fff3c4; }
+    .gagnee .reponse:not([aria-disabled]):hover .bulle { background: var(--ombre); }
+  }
+
+  .suite { display: grid; gap: .85rem; justify-items: start; animation: arrive .3s .25s backwards; }
+  .suivant {
+    display: inline-block; padding: .85rem 1.5rem; border-radius: 99rem; background: #fff; color: var(--encre);
+    font-weight: 700; text-decoration: none; transition: background .15s;
+  }
+  .suivant::after { content: "\00a0→"; }
+
+  /* Les visages : les lunettes de qui sait, le déguisement de qui bluffe */
+  .visage :is(.sourire, .moue, .lunettes, .deguisement) { opacity: 0; }
+  .sait .sourire, .sait .lunettes, .croit .sourire, .doute .moue, .bluffe .deguisement { opacity: 1; }
+  :is(.sait, .croit, .doute, .bluffe) .plat { opacity: 0; }
+  .visage :is(.lunettes, .deguisement) { transform-origin: 32px 30px; animation: tombe .45s calc(var(--rang, 0) * 90ms) cubic-bezier(.3, 1.5, .5, 1) backwards; }
+
+  /* La dernière carte : une table du souper */
+  .tablee { display: flex; gap: clamp(.6rem, 4vw, 2rem); padding: .35rem 0; font-size: .875rem; line-height: 1.3; text-align: center; }
+  .tablee div div { display: flex; justify-content: center; gap: .25rem; margin-bottom: .4rem; }
+  .tablee .visage { width: clamp(2.35rem, 13vw, 3.25rem); height: clamp(2.35rem, 13vw, 3.25rem); }
+
+  .pied { margin-top: auto; padding-top: 1.75rem; font-size: .8125rem; color: rgba(255, 255, 255, .8); text-wrap: pretty; }
+  .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @keyframes arrive { from { opacity: 0; transform: translateY(.4rem); } }
+  @keyframes tombe { from { opacity: 0; transform: translateY(-22px) rotate(-14deg); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<noscript><style>.derniere[hidden] { display: grid !important; }</style></noscript>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tete" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffd23f" stroke="#222" stroke-width="2.5"/><ellipse cx="23" cy="29" rx="2.9" ry="3.8" fill="#222"/><ellipse cx="41" cy="29" rx="2.9" ry="3.8" fill="#222"/></symbol>
+  <symbol id="plat" viewBox="0 0 64 64"><path d="M25 44h14" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="sourire" viewBox="0 0 64 64"><path d="M21 42q11 10 22 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="moue" viewBox="0 0 64 64"><path d="M25 47q7-5 15-2M15 19q7-7 14-3M36 23l11-1" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="lunettes" viewBox="0 0 64 64"><path d="M14 28L5 25M50 28l9-3M31 28q1-1.5 2 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><g fill="#fff" stroke="#222" stroke-width="3"><circle cx="22.5" cy="29.5" r="8.8"/><circle cx="41.5" cy="29.5" r="8.8"/></g><ellipse cx="23" cy="29" rx="2.9" ry="3.8" fill="#222"/><ellipse cx="41" cy="29" rx="2.9" ry="3.8" fill="#222"/></symbol>
+  <symbol id="deguisement" viewBox="0 0 64 64"><path d="M12 28L4 25M52 28l8-3" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/><path d="M12 15q9-7 17 0M35 15q8-7 17 0" fill="none" stroke="#222" stroke-width="5.5" stroke-linecap="round"/><g fill="#fff" stroke="#222" stroke-width="4"><circle cx="21.5" cy="28" r="9"/><circle cx="42.5" cy="28" r="9"/></g><ellipse cx="22.5" cy="28.5" rx="2.9" ry="3.8" fill="#222"/><ellipse cx="41.5" cy="28.5" rx="2.9" ry="3.8" fill="#222"/><path d="M32 28c-3 5-7 9-5 12s8 3 10 0-2-7-5-12z" fill="#f6a78c" stroke="#222" stroke-width="2.5"/><path d="M32 45c-6-6-15-3-19 4 7 4 15 3 19-1 4 4 12 5 19 1-4-7-13-10-19-4z" fill="#222"/></symbol>
+</svg>
+
+<header class="titre">
+  <h1>Un jeu pour présenter les projets du Club&nbsp;d’IA</h1>
+  <p class="faits"><span>90&nbsp;personnes</span> <span>trois jeux faits en 7&nbsp;jours</span> <span>14&nbsp;inscriptions de plus aux projets le soir même</span></p>
+</header>
+
+<main class="table">
+
+  <!-- 1. Vous ne savez pas -->
+  <section class="manche" data-genre="deviner">
+    <p class="compte"><span class="lu">Manche </span>1/3</p>
+    <p class="contexte">Une équipe du club étudie des vidéos tournées sur la Côte-Nord.</p>
+    <h2 tabindex="-1">Qui filme?</h2>
+    <p class="consigne">Deux bluffs. Trouvez la vérité.</p>
+    <ul class="reponses">
+      <li><button type="button" class="reponse qui"><i class="visage"></i><span class="bulle">Des drones.</span></button></li>
+      <li><button type="button" class="reponse qui" data-vrai><i class="visage"></i><span class="bulle">Des caribous.</span></button></li>
+      <li><button type="button" class="reponse qui"><i class="visage"></i><span class="bulle">Des gardes-chasse.</span></button></li>
+    </ul>
+    <div aria-live="polite">
+      <div class="suite" hidden>
+        <p><b class="verdict"></b> Ce sont des caribous, avec une caméra au cou. Le projet BioVision entraîne une IA à regarder leurs vidéos à la place des biologistes.</p>
+        <button type="button" class="suivant">À vous de répondre</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Vous savez -->
+  <section class="manche" data-genre="convaincre" hidden>
+    <p class="compte"><span class="lu">Manche </span>2/3</p>
+    <div class="qui role"><i class="visage sait"></i><h2 tabindex="-1">Cette fois, vous savez.</h2></div>
+    <p>FlapEEG est un jeu vidéo où on fait voler un oiseau par la pensée.</p>
+    <p class="qui"><i class="visage doute"></i><span class="bulle">Ça se joue comment?</span></p>
+    <p class="consigne">C’est vrai. Faites-vous croire.</p>
+    <ul class="reponses miennes" aria-live="polite">
+      <li><button type="button" class="reponse qui"><span class="bulle">Par la pensée.</span></button>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">Mais bien sûr. Et moi, je vole.</span></p></li>
+      <li><button type="button" class="reponse qui"><span class="bulle">Avec une interface cerveau-machine par électroencéphalographie.</span></button>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">Ce mot-là n’existe pas.</span></p></li>
+      <li><button type="button" class="reponse qui" data-vrai><span class="bulle">Un casque lit le cerveau. On pense à monter, l’oiseau monte.</span></button>
+        <p class="qui retour" hidden><i class="visage croit"></i><span class="bulle">Un casque… D’accord, ça se peut.</span></p></li>
+    </ul>
+    <div aria-live="polite">
+      <div class="suite" hidden>
+        <p><b>On vous croit.</b> L’équipe de FlapEEG a entraîné une IA à traduire les signaux du cerveau en gestes dans le jeu.</p>
+        <button type="button" class="suivant">À vous de bluffer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Vous bluffez -->
+  <section class="manche" data-genre="convaincre" hidden>
+    <p class="compte"><span class="lu">Manche </span>3/3</p>
+    <div class="qui role"><i class="visage bluffe"></i><h2 tabindex="-1">Maintenant, vous bluffez.</h2></div>
+    <p>F1Tenth est une voiture de course miniature, sans manette.</p>
+    <p class="qui"><i class="visage doute"></i><span class="bulle">Et on accélère comment?</span></p>
+    <p class="qui crue verite"><i class="visage sait"></i><span class="bulle">En pliant le pouce.</span></p>
+    <p class="consigne">Trouvez plus crédible que la vérité.</p>
+    <ul class="reponses miennes" aria-live="polite">
+      <li><button type="button" class="reponse qui"><span class="bulle">En criant «&nbsp;plus vite&nbsp;».</span></button>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">On l’entendrait d’ici.</span></p></li>
+      <li><button type="button" class="reponse qui"><span class="bulle">Avec une pédale.</span></button>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">Et l’IA, elle sert à quoi?</span></p></li>
+      <li><button type="button" class="reponse qui" data-vrai><span class="bulle">En serrant les dents. Un capteur suit la mâchoire.</span></button>
+        <p class="qui retour" hidden><i class="visage croit"></i><span class="bulle">La mâchoire, ça se peut. Mais le pouce? Voyons donc.</span></p></li>
+    </ul>
+    <div aria-live="polite">
+      <div class="suite" hidden>
+        <p><b>On vous croit, et la vérité a perdu.</b> C’est pourtant le pouce&nbsp;: un bracelet lit les muscles du bras. Tourner le poignet dirige.</p>
+        <button type="button" class="suivant">Le même jeu, à 90&nbsp;personnes</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- La dernière carte -->
+  <section class="manche derniere" hidden>
+    <h2 tabindex="-1">Vous connaissez maintenant trois projets du Club&nbsp;d’IA.</h2>
+    <p>Au souper, il y en avait neuf, un par manche. À chaque table&nbsp;:</p>
+    <div class="tablee">
+      <div><div><i class="visage doute"></i></div>une personne<br>ne sait pas</div>
+      <div><div><i class="visage sait"></i></div>une sait</div>
+      <div><div><i class="visage bluffe"></i><i class="visage bluffe"></i><i class="visage bluffe"></i></div>les autres bluffent</div>
+    </div>
+    <p>Le soir même, 14&nbsp;inscriptions de plus aux projets. Bien des joueurs étaient déjà inscrits.</p>
+    <p><a class="suivant" href="https://ulyssegagne.github.io/cia-souper-accueil/">Les trois jeux de la soirée</a></p>
+  </section>
+
+  <footer class="pied">The Bluff Game, joué au souper d’accueil du Club d’IA de l’Université Laval le 11&nbsp;septembre 2026. Soirée organisée et animée par Ulysse&nbsp;Gagné. Règles adaptées de <i>Sounds Fishy</i>, de Big&nbsp;Potato.</footer>
+</main>
+
+<script>
+(function () {
+  var table = document.querySelector(".table");
+  var manches = Array.from(document.querySelectorAll(".manche"));
+  var calme = matchMedia("(prefers-reduced-motion: reduce)");
+  var finie = 0; // quand la dernière manche s’est terminée
+
+  document.querySelectorAll(".visage").forEach(function (visage) {
+    visage.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      ["tete", "plat", "sourire", "moue", "lunettes", "deguisement"].map(function (partie) {
+        return '<use href="#' + partie + '" class="' + partie + '"/>';
+      }).join("") + "</svg>";
+  });
+
+  function defiler(y) {
+    scrollTo({ top: y, behavior: calme.matches ? "auto" : "smooth" });
+  }
+
+  /* Ce qui vient d’apparaître doit se voir; si tout tient déjà, la page ne bouge pas */
+  function montrer(element) {
+    var bas = element.getBoundingClientRect().bottom + 20;
+    if (bas > innerHeight) defiler(scrollY + bas - innerHeight);
+  }
+
+  function terminer(manche) {
+    var suite = manche.querySelector(".suite");
+    manche.classList.add("gagnee");
+    suite.hidden = false;
+    finie = performance.now();
+    montrer(suite);
+  }
+
+  function dire(bouton, mot) { // pour qui écoute la page au lieu de la voir
+    bouton.insertAdjacentHTML("beforeend", '<span class="lu"> ' + mot + "</span>");
+  }
+
+  /* Manche 1 : un choix, et la vérité se montre tout de suite */
+  function deviner(manche, choisi) {
+    manche.querySelectorAll(".reponse").forEach(function (bouton, i) {
+      var vrai = bouton.hasAttribute("data-vrai"), visage = bouton.querySelector(".visage");
+      bouton.setAttribute("aria-disabled", "true");
+      bouton.classList.add(vrai ? "crue" : "pas-crue", vrai ? "vrai" : "bluff");
+      visage.style.setProperty("--rang", i);
+      visage.classList.add(vrai ? "sait" : "bluffe");
+      dire(bouton, vrai ? "Vrai." : "Bluff.");
+    });
+    manche.querySelector(".verdict").textContent = choisi.hasAttribute("data-vrai") ? "Vrai!" : "Bluff!";
+    terminer(manche);
+  }
+
+  /* Manches 2 et 3 : on vous répond; raté, les autres phrases sont encore là */
+  function convaincre(manche, choisi) {
+    var retour = choisi.nextElementSibling, cru = choisi.hasAttribute("data-vrai"), verite = manche.querySelector(".verite");
+    choisi.setAttribute("aria-disabled", "true");
+    choisi.classList.add(cru ? "crue" : "pas-crue");
+    retour.hidden = false;
+    if (!cru) return montrer(retour);
+    if (verite) verite.classList.replace("crue", "pas-crue"), verite.classList.add("bluff");
+    terminer(manche);
+  }
+
+  function suivante(manche) {
+    if (performance.now() - finie < 400) return; // un double toucher ne saute pas la réponse
+    var prochaine = manches[manches.indexOf(manche) + 1], cadre;
+    manche.hidden = true;
+    prochaine.hidden = false;
+    prochaine.querySelector("h2").focus({ preventScroll: true });
+    cadre = table.getBoundingClientRect();
+    if (cadre.top < 0 || cadre.bottom > innerHeight) defiler(scrollY + cadre.top);
+  }
+
+  table.addEventListener("click", function (e) {
+    var bouton = e.target.closest("button"), manche = bouton && bouton.closest(".manche");
+    if (!bouton || bouton.hasAttribute("aria-disabled")) return;
+    if (bouton.classList.contains("suivant")) suivante(manche);
+    else if (manche.dataset.genre === "deviner") deviner(manche, bouton);
+    else convaincre(manche, bouton);
+  });
+})();
+</script>
+</body>
+</html>
