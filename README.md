@@ -61,6 +61,12 @@ Une **flèche de retour au menu** est présente dans chaque jeu (en haut à **ga
 
 Chaque jeu a son **README** : les règles, et comment en modifier le contenu ([Hot Takes](hot-takes/README.md) · [Coupable!](coupable/README.md) · [The Bluff Game](bluff/README.md)).
 
+## 🥸 À jouer seul
+
+[`essayer/`](essayer/) : trois manches de The Bluff Game pour une seule personne, pour qui n'était pas au souper. Une manche par rôle du jeu : on ne sait pas (trouver la vérité), on sait (se faire croire), on bluffe (battre la vérité). **https://ulyssegagne.github.io/cia-souper-accueil/essayer/**
+
+Un seul fichier, sans police ni requête externe, ajouté le 27 décembre 2026 à côté des jeux, qui n'ont pas changé. Ce qu'on y dit des projets vient du [site du club](https://cia.ift.ulaval.ca/projects).
+
 ## 🖥️ Mode présentation (projecteur)
 
 Ajout propre à l'app maîtresse (absent des versions d'origine des jeux). Sur l'ordi du projecteur : ouvrir l'app, **triple-cliquer sur le pied de page** de l'accueil, taper le mot de passe **`cia`**. Les quatre phrases de l'accueil (« Présentation du club », « Trois jeux… », « Rencontres », « Poutine gratuite ») deviennent des **décks de diapos** projetables (logo + mission, QR de l'app, partenaires / responsable / équipe, prochaine activité + QR AWS). En prime :
