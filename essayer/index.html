@@ -100,6 +100,7 @@
   .pris svg { animation: secoue .45s; }
 
   /* La dernière carte : la salle, vue d’en haut */
+  .roles span { white-space: nowrap; }
   .roles .visage { display: inline-block; width: 1.5em; height: 1.5em; margin: -.2em 0; vertical-align: middle; }
   .salle { display: grid; grid-template-columns: repeat(5, minmax(0, 6.75rem)); justify-content: space-between; gap: .25rem; }
   .salle svg { display: block; width: 100%; overflow: visible; animation: arrive .3s calc(var(--rang) * 45ms) backwards; }
@@ -114,6 +115,7 @@
     h1 { font-size: 1.5rem; text-wrap: wrap; }
     .faits { margin-top: .2rem; font-size: .875rem; }
     .manche { gap: .6rem; }
+    .salle { grid-template-columns: repeat(8, minmax(0, 6.75rem)); }
     .reponses:not(.miennes) { grid-template-columns: repeat(3, 1fr); }
     .reponses:not(.miennes) .reponse { gap: .4rem; height: 100%; }
     .reponses:not(.miennes) .bulle { display: grid; align-items: center; height: 100%; padding-inline: .8rem; }
@@ -208,7 +210,7 @@
   <!-- La dernière carte -->
   <section class="manche derniere" hidden>
     <h2 tabindex="-1">Vous connaissez maintenant trois projets du Club&nbsp;d’IA.</h2>
-    <p class="roles">Au souper&nbsp;: 90&nbsp;personnes et neuf projets. À&nbsp;chaque table, une personne&nbsp;<i class="visage doute"></i>&nbsp;devine, une&nbsp;<i class="visage sait"></i>&nbsp;sait et les autres&nbsp;<i class="visage bluffe"></i>&nbsp;bluffent.</p>
+    <p class="roles">Au souper&nbsp;: 90&nbsp;personnes et neuf projets. À&nbsp;chaque table, <span>une personne&nbsp;<i class="visage doute"></i>&nbsp;devine</span>, <span>une&nbsp;<i class="visage sait"></i>&nbsp;sait</span> et <span>les autres&nbsp;<i class="visage bluffe"></i>&nbsp;bluffent.</span></p>
     <div class="salle" role="img" aria-label="90 visages autour de tables. À chacune, une personne devine, une sait et les autres bluffent."></div>
     <p>Le soir même, 14&nbsp;inscriptions de plus aux projets.</p>
     <p><a class="suivant" href="https://ulyssegagne.github.io/cia-souper-accueil/">Les trois jeux de la soirée</a></p>
