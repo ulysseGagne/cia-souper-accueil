@@ -48,7 +48,7 @@
   .compte i { width: .5rem; height: .5rem; border-radius: 50%; background: rgba(255, 255, 255, .3); }
   .compte .fait { background: #fff; }
   .contexte { padding-right: 2.5rem; text-wrap: pretty; }
-  h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; outline: 0; }
+  h2 { font-size: clamp(1.4rem, 1.05rem + 2.9vw, 2.5rem); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; outline: 0; }
   .role h2 { padding-right: 2.5rem; }
   .consigne { font-weight: 600; }
 
@@ -58,7 +58,7 @@
 
   .reponses, .echange { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
   .bulle {
-    flex: 1; min-height: 3.25rem; padding: .8rem 1.1rem; border-radius: .35rem 1.3rem 1.3rem 1.3rem;
+    flex: 1; min-width: 0; min-height: 3.25rem; padding: .8rem 1.1rem; overflow-wrap: anywhere; border-radius: .35rem 1.3rem 1.3rem 1.3rem;
     background: var(--ombre); text-align: left; text-wrap: pretty; transition: background .15s;
   }
   .miennes .bulle, .moi .bulle { border-radius: 1.3rem 1.3rem .35rem 1.3rem; }
@@ -102,8 +102,8 @@
   /* La dernière carte : la salle, vue d’en haut */
   .roles span { white-space: nowrap; }
   .roles .visage { display: inline-block; width: 1.5em; height: 1.5em; margin: -.2em 0; vertical-align: middle; }
-  .salle { display: grid; grid-template-columns: repeat(5, minmax(0, 6.75rem)); justify-content: space-between; gap: .25rem; }
-  .salle svg { display: block; width: 100%; overflow: visible; animation: arrive .3s calc(var(--rang) * 45ms) backwards; }
+  .salle { display: grid; grid-template-columns: repeat(5, minmax(0, min(6.75rem, 16vh))); justify-content: space-between; gap: .25rem; }
+  .salle > svg { display: block; width: 100%; overflow: visible; animation: arrive .3s calc(var(--rang) * 45ms) backwards; }
 
   .pied { margin-top: auto; padding-top: 1.75rem; font-size: .8125rem; color: rgba(255, 255, 255, .8); text-wrap: pretty; }
   .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -115,7 +115,7 @@
     h1 { font-size: 1.5rem; text-wrap: wrap; }
     .faits { margin-top: .2rem; font-size: .875rem; }
     .manche { gap: .6rem; }
-    .salle { grid-template-columns: repeat(8, minmax(0, 6.75rem)); }
+    .salle { grid-template-columns: repeat(8, minmax(0, 22vh)); }
     .reponses:not(.miennes) { grid-template-columns: repeat(3, 1fr); }
     .reponses:not(.miennes) .reponse { gap: .4rem; height: 100%; }
     .reponses:not(.miennes) .bulle { display: grid; align-items: center; height: 100%; padding-inline: .8rem; }
@@ -178,7 +178,7 @@
     <ul class="reponses miennes">
       <li><button type="button" class="reponse qui" data-retour="Mais bien sûr. Et moi, je vole."><span class="bulle">Par la pensée.</span></button></li>
       <li><button type="button" class="reponse qui" data-cru data-retour="Un casque… D’accord, ça se peut."><span class="bulle">Un casque lit le cerveau. On pense à monter, l’oiseau monte.</span></button></li>
-      <li><button type="button" class="reponse qui" data-retour="Ce mot-là n’existe pas."><span class="bulle">Avec une interface cerveau-machine par électroencéphalographie.</span></button></li>
+      <li><button type="button" class="reponse qui" data-retour="Ce mot-là n’existe pas."><span class="bulle">Avec une interface cerveau-machine par électro&shy;encéphalo&shy;graphie.</span></button></li>
     </ul>
     <div class="suite" hidden>
       <p><b>On vous croit.</b> L’équipe de FlapEEG a entraîné une IA à traduire les signaux du cerveau en gestes dans le jeu.</p>
@@ -193,9 +193,9 @@
     <p>Une autre équipe conduit une voiture de course miniature, sans manette.</p>
     <div class="echange" aria-live="polite">
       <p class="qui"><i class="visage doute"></i><span class="lu">Quelqu’un demande&nbsp;: </span><span class="bulle">Et on accélère comment?</span></p>
-      <p class="qui vrai"><i class="visage sait"></i><span class="lu">Quelqu’un qui sait répond&nbsp;: </span><span class="bulle">On plie le pouce.</span></p>
+      <p class="qui vrai"><i class="visage sait"></i><span class="lu">Quelqu’un qui sait répond&nbsp;: </span><span class="bulle">On plie le pouce. Pour vrai.</span></p>
     </div>
-    <p class="consigne" data-encore="Pas convaincu. Un autre bluff?">Il dit vrai. Soyez plus crédible.</p>
+    <p class="consigne" data-encore="Pas convaincu. Un autre bluff?">Soyez plus crédible que lui.</p>
     <ul class="reponses miennes">
       <li><button type="button" class="reponse qui" data-cru data-retour="La mâchoire, ça se peut. Le pouce? Voyons donc."><span class="bulle">On serre les dents. Un capteur suit la mâchoire.</span></button></li>
       <li><button type="button" class="reponse qui" data-retour="On l’entendrait d’ici."><span class="bulle">On crie «&nbsp;vite&nbsp;» dans un micro.</span></button></li>
@@ -212,11 +212,11 @@
     <h2 tabindex="-1">Vous connaissez maintenant trois projets du Club&nbsp;d’IA.</h2>
     <p class="roles">Au souper&nbsp;: 90&nbsp;personnes et neuf projets. À&nbsp;chaque table, <span>une personne&nbsp;<i class="visage doute"></i>&nbsp;devine</span>, <span>une&nbsp;<i class="visage sait"></i>&nbsp;sait</span> et <span>les autres&nbsp;<i class="visage bluffe"></i>&nbsp;bluffent.</span></p>
     <div class="salle" role="img" aria-label="90 visages autour de tables. À chacune, une personne devine, une sait et les autres bluffent."></div>
-    <p>Le soir même, 14&nbsp;inscriptions de plus aux projets.</p>
-    <p><a class="suivant" href="https://ulyssegagne.github.io/cia-souper-accueil/">Les trois jeux de la soirée</a></p>
+    <p>Le soir même, les neuf projets avaient 14&nbsp;inscriptions de plus.</p>
+    <p><a class="suivant" href="https://ulyssegagne.github.io/cia-souper-accueil/">Les deux autres jeux</a></p>
   </section>
 
-  <footer class="pied">Ce jeu, The&nbsp;Bluff&nbsp;Game, a été joué au souper d’accueil du Club d’IA de l’Université Laval, le 11&nbsp;septembre 2026. Jeux, soirée et animation&nbsp;: Ulysse&nbsp;Gagné. Règles adaptées du jeu de société <i>Sounds&nbsp;Fishy</i>.</footer>
+  <footer class="pied">Ce jeu, <i>The&nbsp;Bluff&nbsp;Game</i>, a été joué au souper d’accueil du Club d’IA de l’Université Laval, le 11&nbsp;septembre 2026. Jeux, soirée et animation&nbsp;: Ulysse&nbsp;Gagné. Règles adaptées du jeu de société <i>Sounds&nbsp;Fishy</i>.</footer>
 </main>
 
 <script>
