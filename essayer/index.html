@@ -45,7 +45,9 @@
   }
   .manche { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
   .manche > * { animation: arrive .25s backwards; }
-  .compte { position: absolute; top: clamp(.9rem, 2.4vh, 1.75rem); right: var(--bord); font-size: .875rem; opacity: .8; }
+  .compte { position: absolute; top: calc(clamp(.9rem, 2.4vh, 1.75rem) + .5rem); right: var(--bord); display: flex; gap: .4rem; }
+  .compte i { width: .5rem; height: .5rem; border-radius: 50%; background: rgba(255, 255, 255, .3); }
+  .compte .fait { background: #fff; }
   .contexte { padding-right: 2.5rem; text-wrap: pretty; }
   h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; outline: 0; }
   .role h2 { padding-right: 2.5rem; }
@@ -93,7 +95,11 @@
   .visage :is(.sourire, .moue, .lunettes, .deguisement) { opacity: 0; }
   .sait .sourire, .sait .lunettes, .croit .sourire, .doute .moue, .bluffe .deguisement { opacity: 1; }
   :is(.sait, .croit, .doute, .bluffe) .plat { opacity: 0; }
-  .visage :is(.lunettes, .deguisement) { transform-origin: 32px 30px; animation: tombe .45s calc(var(--rang, 0) * 90ms) cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .visage :is(.lunettes, .deguisement) { transform-origin: 32px 30px; animation: tombe .45s calc(var(--rang, 0) * 110ms) cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .reponses li:nth-child(2) { --rang: 1; }
+  .reponses li:nth-child(3) { --rang: 2; }
+  .demasque .deguisement { animation: retire .5s ease-in; }
+  .pris svg { animation: secoue .45s; }
 
   /* La dernière carte : une table du souper */
   .tablee { display: flex; gap: clamp(.6rem, 4vw, 2rem); padding: .35rem 0; font-size: .875rem; line-height: 1.3; text-align: center; }
@@ -103,8 +109,22 @@
   .pied { margin-top: auto; padding-top: 1.75rem; font-size: .8125rem; color: rgba(255, 255, 255, .8); text-wrap: pretty; }
   .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+  /* Un très grand écran; un téléphone couché, où les trois réponses tiennent côte à côte */
+  @media (min-width: 110rem) and (min-height: 62rem) { html { font-size: 135%; } }
+  @media (max-height: 27rem) and (min-width: 34rem) {
+    .titre { padding-top: .7rem; }
+    h1 { font-size: 1.5rem; text-wrap: wrap; }
+    .faits { margin-top: .2rem; font-size: .875rem; }
+    .manche { gap: .6rem; }
+    .reponses:not(.miennes) { grid-template-columns: repeat(3, 1fr); }
+    .reponses:not(.miennes) .reponse { gap: .4rem; height: 100%; }
+    .reponses:not(.miennes) .bulle { display: grid; align-items: center; height: 100%; padding-inline: .8rem; }
+  }
+
   @keyframes arrive { from { opacity: 0; transform: translateY(.4rem); } }
   @keyframes tombe { from { opacity: 0; transform: translateY(-22px) rotate(-14deg); } }
+  @keyframes retire { from { opacity: 1; } to { opacity: 0; transform: translateY(30px) rotate(28deg); } }
+  @keyframes secoue { 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <noscript><style>.derniere[hidden] { display: grid !important; }</style></noscript>
@@ -129,14 +149,14 @@
 
   <!-- 1. Vous ne savez pas -->
   <section class="manche" data-genre="deviner">
-    <p class="compte"><span class="lu">Manche </span>1/3</p>
+    <p class="compte"><span class="lu">Manche 1 sur 3</span><i class="fait"></i><i></i><i></i></p>
     <p class="contexte">Une équipe du club étudie des vidéos tournées sur la Côte-Nord.</p>
     <h2 tabindex="-1">Qui filme?</h2>
-    <p class="consigne">Deux bluffs. Trouvez la vérité.</p>
+    <p class="consigne">Deux bluffent. Trouvez qui dit vrai.</p>
     <ul class="reponses">
-      <li><button type="button" class="reponse qui"><i class="visage"></i><span class="bulle">Des drones.</span></button></li>
-      <li><button type="button" class="reponse qui" data-vrai><i class="visage"></i><span class="bulle">Des caribous.</span></button></li>
-      <li><button type="button" class="reponse qui"><i class="visage"></i><span class="bulle">Des gardes-chasse.</span></button></li>
+      <li><button type="button" class="reponse qui"><i class="visage bluffe"></i><span class="bulle">Des aigles.</span></button></li>
+      <li><button type="button" class="reponse qui" data-vrai><i class="visage bluffe"></i><span class="bulle">Des caribous.</span></button></li>
+      <li><button type="button" class="reponse qui"><i class="visage bluffe"></i><span class="bulle">Des gardes-chasse.</span></button></li>
     </ul>
     <div aria-live="polite">
       <div class="suite" hidden>
@@ -148,18 +168,18 @@
 
   <!-- 2. Vous savez -->
   <section class="manche" data-genre="convaincre" hidden>
-    <p class="compte"><span class="lu">Manche </span>2/3</p>
+    <p class="compte"><span class="lu">Manche 2 sur 3</span><i class="fait"></i><i class="fait"></i><i></i></p>
     <div class="qui role"><i class="visage sait"></i><h2 tabindex="-1">Cette fois, vous savez.</h2></div>
     <p>FlapEEG est un jeu vidéo où on fait voler un oiseau par la pensée.</p>
-    <p class="qui"><i class="visage doute"></i><span class="bulle">Ça se joue comment?</span></p>
+    <p class="qui"><i class="visage doute"></i><span class="lu">On vous demande&nbsp;: </span><span class="bulle">Ça se joue comment?</span></p>
     <p class="consigne">C’est vrai. Faites-vous croire.</p>
     <ul class="reponses miennes" aria-live="polite">
       <li><button type="button" class="reponse qui"><span class="bulle">Par la pensée.</span></button>
-        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">Mais bien sûr. Et moi, je vole.</span></p></li>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="lu">On ne vous croit pas&nbsp;: </span><span class="bulle">Mais bien sûr. Et moi, je vole.</span></p></li>
       <li><button type="button" class="reponse qui"><span class="bulle">Avec une interface cerveau-machine par électroencéphalographie.</span></button>
-        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">Ce mot-là n’existe pas.</span></p></li>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="lu">On ne vous croit pas&nbsp;: </span><span class="bulle">Ce mot-là n’existe pas.</span></p></li>
       <li><button type="button" class="reponse qui" data-vrai><span class="bulle">Un casque lit le cerveau. On pense à monter, l’oiseau monte.</span></button>
-        <p class="qui retour" hidden><i class="visage croit"></i><span class="bulle">Un casque… D’accord, ça se peut.</span></p></li>
+        <p class="qui retour" hidden><i class="visage croit"></i><span class="lu">On vous répond&nbsp;: </span><span class="bulle">Un casque… D’accord, ça se peut.</span></p></li>
     </ul>
     <div aria-live="polite">
       <div class="suite" hidden>
@@ -171,23 +191,23 @@
 
   <!-- 3. Vous bluffez -->
   <section class="manche" data-genre="convaincre" hidden>
-    <p class="compte"><span class="lu">Manche </span>3/3</p>
+    <p class="compte"><span class="lu">Manche 3 sur 3</span><i class="fait"></i><i class="fait"></i><i class="fait"></i></p>
     <div class="qui role"><i class="visage bluffe"></i><h2 tabindex="-1">Maintenant, vous bluffez.</h2></div>
     <p>F1Tenth est une voiture de course miniature, sans manette.</p>
-    <p class="qui"><i class="visage doute"></i><span class="bulle">Et on accélère comment?</span></p>
-    <p class="qui crue verite"><i class="visage sait"></i><span class="bulle">En pliant le pouce.</span></p>
+    <p class="qui"><i class="visage doute"></i><span class="lu">Quelqu’un demande&nbsp;: </span><span class="bulle">Et on accélère comment?</span></p>
+    <p class="qui crue verite"><i class="visage sait"></i><span class="lu">Quelqu’un qui sait répond&nbsp;: </span><span class="bulle">En pliant le pouce.</span></p>
     <p class="consigne">Trouvez plus crédible que la vérité.</p>
     <ul class="reponses miennes" aria-live="polite">
       <li><button type="button" class="reponse qui"><span class="bulle">En criant «&nbsp;plus vite&nbsp;».</span></button>
-        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">On l’entendrait d’ici.</span></p></li>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="lu">On ne vous croit pas&nbsp;: </span><span class="bulle">On l’entendrait d’ici.</span></p></li>
       <li><button type="button" class="reponse qui"><span class="bulle">Avec une pédale.</span></button>
-        <p class="qui retour" hidden><i class="visage doute"></i><span class="bulle">Et l’IA, elle sert à quoi?</span></p></li>
+        <p class="qui retour" hidden><i class="visage doute"></i><span class="lu">On ne vous croit pas&nbsp;: </span><span class="bulle">Et l’IA, elle sert à quoi?</span></p></li>
       <li><button type="button" class="reponse qui" data-vrai><span class="bulle">En serrant les dents. Un capteur suit la mâchoire.</span></button>
-        <p class="qui retour" hidden><i class="visage croit"></i><span class="bulle">La mâchoire, ça se peut. Mais le pouce? Voyons donc.</span></p></li>
+        <p class="qui retour" hidden><i class="visage croit"></i><span class="lu">On vous répond&nbsp;: </span><span class="bulle">La mâchoire, ça se peut. Mais le pouce? Voyons donc.</span></p></li>
     </ul>
     <div aria-live="polite">
       <div class="suite" hidden>
-        <p><b>On vous croit, et la vérité a perdu.</b> C’est pourtant le pouce&nbsp;: un bracelet lit les muscles du bras. Tourner le poignet dirige.</p>
+        <p><b>On vous croit, et la vérité a perdu.</b> C’est pourtant vrai&nbsp;: un bracelet lit les muscles du bras. Le pouce accélère, le poignet dirige.</p>
         <button type="button" class="suivant">Le même jeu, à 90&nbsp;personnes</button>
       </div>
     </div>
@@ -196,7 +216,7 @@
   <!-- La dernière carte -->
   <section class="manche derniere" hidden>
     <h2 tabindex="-1">Vous connaissez maintenant trois projets du Club&nbsp;d’IA.</h2>
-    <p>Au souper, il y en avait neuf, un par manche. À chaque table&nbsp;:</p>
+    <p>Au souper, il y en avait neuf, un par manche. À&nbsp;chaque table&nbsp;:</p>
     <div class="tablee">
       <div><div><i class="visage doute"></i></div>une personne<br>ne sait pas</div>
       <div><div><i class="visage sait"></i></div>une sait</div>
@@ -206,7 +226,7 @@
     <p><a class="suivant" href="https://ulyssegagne.github.io/cia-souper-accueil/">Les trois jeux de la soirée</a></p>
   </section>
 
-  <footer class="pied">The Bluff Game, joué au souper d’accueil du Club d’IA de l’Université Laval le 11&nbsp;septembre 2026. Soirée organisée et animée par Ulysse&nbsp;Gagné. Règles adaptées de <i>Sounds Fishy</i>, de Big&nbsp;Potato.</footer>
+  <footer class="pied">Ce jeu, The&nbsp;Bluff&nbsp;Game, a été joué au souper d’accueil du Club d’IA de l’Université Laval, le 11&nbsp;septembre 2026. Jeux, soirée et animation&nbsp;: Ulysse&nbsp;Gagné. Règles adaptées du jeu de société <i>Sounds&nbsp;Fishy</i>.</footer>
 </main>
 
 <script>
@@ -214,7 +234,7 @@
   var table = document.querySelector(".table");
   var manches = Array.from(document.querySelectorAll(".manche"));
   var calme = matchMedia("(prefers-reduced-motion: reduce)");
-  var finie = 0; // quand la dernière manche s’est terminée
+  var dernier = -1000; // le dernier toucher compté
 
   document.querySelectorAll(".visage").forEach(function (visage) {
     visage.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
@@ -237,23 +257,17 @@
     var suite = manche.querySelector(".suite");
     manche.classList.add("gagnee");
     suite.hidden = false;
-    finie = performance.now();
     montrer(suite);
   }
 
-  function dire(bouton, mot) { // pour qui écoute la page au lieu de la voir
-    bouton.insertAdjacentHTML("beforeend", '<span class="lu"> ' + mot + "</span>");
-  }
-
-  /* Manche 1 : un choix, et la vérité se montre tout de suite */
+  /* Manche 1 : un choix, et celui qui disait vrai se démasque tout de suite */
   function deviner(manche, choisi) {
-    manche.querySelectorAll(".reponse").forEach(function (bouton, i) {
-      var vrai = bouton.hasAttribute("data-vrai"), visage = bouton.querySelector(".visage");
+    manche.querySelectorAll(".reponse").forEach(function (bouton) {
+      var vrai = bouton.hasAttribute("data-vrai"), mot = vrai ? "Vrai." : "Bluff.";
       bouton.setAttribute("aria-disabled", "true");
-      bouton.classList.add(vrai ? "crue" : "pas-crue", vrai ? "vrai" : "bluff");
-      visage.style.setProperty("--rang", i);
-      visage.classList.add(vrai ? "sait" : "bluffe");
-      dire(bouton, vrai ? "Vrai." : "Bluff.");
+      bouton.className += vrai ? " crue" : " pas-crue bluff";
+      bouton.querySelector(".visage").className = "visage " + (vrai ? "sait demasque" : "bluffe pris");
+      bouton.insertAdjacentHTML("beforeend", '<span class="lu"> ' + mot + "</span>"); // pour qui écoute la page
     });
     manche.querySelector(".verdict").textContent = choisi.hasAttribute("data-vrai") ? "Vrai!" : "Bluff!";
     terminer(manche);
@@ -271,7 +285,6 @@
   }
 
   function suivante(manche) {
-    if (performance.now() - finie < 400) return; // un double toucher ne saute pas la réponse
     var prochaine = manches[manches.indexOf(manche) + 1], cadre;
     manche.hidden = true;
     prochaine.hidden = false;
@@ -283,6 +296,8 @@
   table.addEventListener("click", function (e) {
     var bouton = e.target.closest("button"), manche = bouton && bouton.closest(".manche");
     if (!bouton || bouton.hasAttribute("aria-disabled")) return;
+    if (performance.now() - dernier < 350) return; // un double toucher ne compte qu’une fois
+    dernier = performance.now();
     if (bouton.classList.contains("suivant")) suivante(manche);
     else if (manche.dataset.genre === "deviner") deviner(manche, bouton);
     else convaincre(manche, bouton);
