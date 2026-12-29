@@ -5,7 +5,7 @@
 /* cadre.html?p=page.html&t=390x664,360x640 : une ou plusieurs tailles côte à côte (essais seulement).
    Dans la console : tous(1, 0, 2) joue la même partie partout, en vitesse, et s'arrête à la salle. */
 const u = new URLSearchParams(location.search);
-for (const t of (u.get('t') || '390x664').split(',')) { const [w, h] = t.split('x'), f = document.createElement('iframe'); f.width = w; f.height = h; f.src = u.get('p') || 'page.html'; f.style.zoom = u.get('e') || 1; document.body.append(f); }
+for (const t of (u.get('t') || '390x664').split(',')) { const [w, h] = t.split('x'), f = document.createElement('iframe'); f.width = w; f.height = h; f.src = (u.get('p') || 'page.html') + '?' + Date.now(); f.style.zoom = u.get('e') || 1; document.body.append(f); }
 const jeux = () => [...document.querySelectorAll('iframe')].map(f => f.contentWindow);
 const joue = (w, a, b, c, v = 20) => new Promise(ok => {
   w.eval(`vitesse = ${v}`); let k = 0;

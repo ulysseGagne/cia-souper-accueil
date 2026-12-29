@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><title>Robot : des centaines de parties, à toutes les tailles</title>
+<style>body{margin:12px;font:14px/1.45 system-ui;color:#222}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:3px 9px;text-align:right}th{background:#f2f2f2}td:first-child{font-weight:700}.non{background:#ffd9d9}.oui{background:#dff6e6}iframe{position:fixed;left:0;top:60vh;border:0;opacity:.999}pre{white-space:pre-wrap;max-height:30vh;overflow:auto}</style>
+<body>
+<h1 id="etat">…</h1><table id="t"></table><pre id="fautes"></pre>
+<script>
+/* robot.html?n=24&p=../../jouer/index.html : joue n parties par taille, sans attendre l'horloge, et vérifie à chaque pas.
+   Trois façons de jouer : patiente, pressée (un toucher à chaque instant), folle (des touchers n'importe où). */
+const u = new URLSearchParams(location.search), N = +(u.get('n') || 24), PAGE = u.get('p') || '../../jouer/index.html';
+const TAILLES = (u.get('t') || '320x568,360x560,375x548,360x640,390x664,390x844,430x932,600x900,768x1024,820x1180,1024x768,1280x640,1280x800,1792x1032,667x375,740x360,844x390').split(',');
+const $ = s => document.querySelector(s), fautes = new Map(), dire = (ou, quoi) => { const k = `${ou} · ${quoi}`; fautes.set(k, (fautes.get(k) || 0) + 1); $('#fautes').textContent = [...fautes].map(([k, n]) => `${n} × ${k}`).join('\n'); };
+const souffler = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }); /* pas setTimeout, ralenti dans un onglet caché */
+const med = a => [...a].sort((x, y) => x - y)[a.length >> 1], bilan = { parties: 0, vrais: [0, 0, 0], suites: 0 };
+
+/* ce qui est sous le doigt ; elementFromPoint ne répond plus dans un onglet caché */
+const sous = (d, x, y) => [...d.querySelectorAll('button, #fin a'), ...d.querySelectorAll('#fin, #tel')].find(e => { const r = e.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top && y < r.bottom && !e.closest('.cache, .loin'); }) || d.querySelector('#salle');
+
+/* ce qui doit rester vrai à chaque pas */
+const REGARDER = `window.regarder = () => {
+  bulles.forEach(placer); const f = [], r = region(), t = tel.getBoundingClientRect(), couche = cote, visible = !tel.classList.contains('loin');
+  for (const b of bulles) {
+    const nom = (b.p ? b.p.name : 'Vous') + (b.col ? ' (réponse)' : '');
+    if (b.x < 0 || b.y < 0 || b.x + b.w > W + 0.5) f.push('bulle hors de l’écran : ' + nom);
+    if (b.el.scrollWidth > b.el.clientWidth + 1) f.push('texte plus large que sa bulle : ' + b.el.textContent);
+    if (visible && etat !== 'salle' && !couche && b.y + b.h > telTop - 2) f.push('bulle sur le téléphone : ' + nom);
+    if (visible && etat !== 'salle' && couche && b.p && b.x + b.w > tel.offsetLeft - 2) f.push('bulle sous le téléphone : ' + nom);
+    for (const a of bulles) if (a !== b && a.x < b.x && a.x + a.w > b.x + 1 && a.y < b.y + b.h && b.y < a.y + a.h) f.push('deux bulles l’une sur l’autre : ' + nom + (a.p ? ' et ' + a.p.name : ' et Vous'));
+  }
+  if (visible && etat !== 'salle' && H - tel.offsetHeight < 0) f.push('téléphone plus haut que l’écran');
+  for (const b of ecran.querySelectorAll('.choix button')) if (b.scrollWidth > b.clientWidth + 1) f.push('choix trop long : ' + b.textContent);
+  if (etat === 'debut' && !entete.classList.contains('parti')) { const p = project(0, HEAD_Y + HEAD * 1.4, 0.98); if (p.y < entete.offsetHeight - 26) f.push('têtes sous le titre'); }
+  if (attentes.length > 1) f.push('deux attentes à la fois');
+  return f;
+}; window.ou = () => ({ etat, clic: !!clic, devine: !!devine, T, fin: !fin.classList.contains('cache') }); window.avance = presser => { if (presser && !clic && !devine) presse = true; pas(0.05); }`;
+
+async function partie(w, ou, a, b, c, facon) {
+  const d = w.document, e = x => w.eval(x), votes = []; let k = 0, pas = 0, debut = 0, n = 0, lu = false;
+  let souffle = performance.now(); e('commencer(true)');
+  while (pas++ < 9000) {
+    w.avance(facon === 'pressée' && pas % 3 === 0 && n); for (let i = 0; i < 6; i++) await null;
+    if (performance.now() - souffle > 60) { await souffler(); souffle = performance.now(); }
+    if (pas % 9 === 0) { for (const f of w.regarder()) dire(ou, f); } if (pas % 60 === 0) e('dessiner()');
+    if (facon === 'folle' && Math.random() < 0.12) { const x = Math.random() * e('W'), y = Math.random() * e('H'), el = sous(d, x, y); { el.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y })); const bt = el.closest('button'); if (bt && bt.id !== 'rejouer') { if (bt.closest('.choix') && e('!!clic')) n++; bt.click(); bt.click(); } } }
+    const q = w.ou();
+    if (q.clic && facon !== 'folle') { if (++k > (facon === 'pressée' ? 1 : 12)) { k = 0; const bs = d.querySelectorAll('.choix button'); bs[n++ ? c : a].click(); if (facon === 'pressée') bs[0].click(); } }
+    else if (q.devine && facon !== 'folle' && ++k > (facon === 'pressée' ? 1 : 30)) { k = 0; const h = e('devine.trio.findIndex((p, i) => bulles.find(b => b.p === p).el.textContent === fr(M2.vrai))'); bilan.vrais[h]++; if (h === w.avant) bilan.suites++; w.avant = h; const bs = e('bulles.filter(b => b.col).map(b => b.el)'); bs[b].click(); bs[(b + 1) % 3].click(); }
+    if (!debut && q.etat !== 'debut') debut = q.T;
+    if (q.etat === 'table') { const v = d.querySelectorAll('.votes i.oui').length, tous = d.querySelectorAll('.votes i.oui, .votes i.non').length, r = d.querySelector('.role'); if (tous !== 5) lu = false; else if (!lu && r && !/^Qui/.test(r.textContent)) { lu = true; votes.push({ v, dit: r.textContent, juste: e(`fr(vousCroient(${v}))`) }); } }
+    if (q.fin) {
+      bilan.parties++; const t = e('T') - debut, dit = d.querySelector('#fin .vous').textContent.trim();
+      if (votes.length !== 2) dire(ou, `${votes.length} votes annoncés au lieu de 2`); for (const x of votes) if (x.dit !== x.juste) dire(ou, `« ${x.dit} » avec ${x.v} votes`);
+      if (votes.length === 2 && dit !== e(`fr(FIN.vous(${votes[0].v}, ${votes[1].v}).join(' '))`)) dire(ou, `la fin dit « ${dit} » après ${votes.map(x => x.v)}`);
+      for (let i = 0; i < 90; i++) { e(i % 7 ? 'pas(0.05)' : 'pas(0.05), dessiner()'); if (i % 11 === 0) e('(() => { const o = room.people.filter(p => !p.back); faireParler(o[Math.random() * o.length | 0]); })()'); if (i === 89 && e('room.bubbles.some((a, i) => room.bubbles.some((b, j) => j < i && touche(boite(a.p, a.x), boite(b.p, b.x))))')) dire(ou, 'deux petites bulles se touchent dans la salle'); } /* la salle, et des touchers */
+      const F = e('(() => { const r = fin.getBoundingClientRect(), v = project(0, HEAD_Y - 4 * HEAD, room.you.z); return { deborde: fin.scrollHeight > fin.clientHeight + 1, haut: r.top, vous: v.y, x: v.x, gauche: r.left, titre: titre2.offsetHeight }; })()');
+      if (F.deborde) dire(ou, 'la carte de fin défile'); if (F.vous > F.haut && F.x > F.gauche) dire(ou, '« Vous » caché par la carte'); return { t, votes: votes.map(x => x.v) };
+    }
+  }
+  dire(ou, `partie jamais finie (${facon}, ${e('etat')})`); return null;
+}
+
+(async () => {
+  const t = $('#t'), t0 = performance.now(); t.innerHTML = '<tr><th>Taille</th><th>Parties</th><th>Patiente (s)</th><th>Pressée (s)</th><th>Folle (s)</th><th>Nœuds, avant → après</th><th>Fautes</th></tr>';
+  for (const ou of TAILLES) {
+    const [w0, h0] = ou.split('x'), f = document.createElement('iframe'); f.width = w0; f.height = h0; f.src = PAGE + '?' + Date.now(); document.body.append(f); await new Promise(ok => (f.onload = ok)); const w = f.contentWindow; await w.document.fonts.ready; w.eval(REGARDER); w.eval('requestAnimationFrame = () => 0'); /* seul le robot fait avancer l’horloge */
+    w.onerror = (m, s, l) => { dire(ou, `erreur : ${m} (${l})`); }; w.addEventListener('unhandledrejection', x => dire(ou, 'promesse : ' + (x.reason && x.reason.message))); w.document.addEventListener('click', x => x.target.closest('a') && x.preventDefault(), true);
+    const avant = w.document.querySelectorAll('*').length, durees = { patiente: [], 'pressée': [], folle: [] }, av = [...fautes.values()].reduce((x, y) => x + y, 0);
+    for (let i = 0; i < N; i++) { const facon = ['patiente', 'pressée', 'folle'][i % 3], j = i / 3 | 0; $('#etat').textContent = `${ou} : partie ${i + 1} sur ${N}`; let r = null; try { r = await partie(w, ou, j % 3, (j / 3 | 0) % 3, (j + (j / 3 | 0)) % 3, facon); } catch (x) { dire(ou, 'arrêt : ' + x.message); } if (r) durees[facon].push(r.t); if (facon === 'folle') w.avant = null; await souffler(); }
+    await new Promise(ok => setTimeout(ok, 260)); const m = [...fautes.values()].reduce((x, y) => x + y, 0) - av, l = document.createElement('tr'), s = a => (a.length ? `${Math.min(...a).toFixed(0)} à ${Math.max(...a).toFixed(0)}, médiane ${med(a).toFixed(0)}` : '–');
+    l.innerHTML = `<td>${ou}</td><td>${N}</td><td>${s(durees.patiente)}</td><td>${s(durees['pressée'])}</td><td>${s(durees.folle)}</td><td>${avant} → ${w.document.querySelectorAll('*').length}</td><td class="${m ? 'non' : 'oui'}">${m}</td>`; t.append(l); f.remove();
+  }
+  $('#etat').textContent = `Fini : ${bilan.parties} parties en ${((performance.now() - t0) / 1000).toFixed(0)} s. La bonne réponse à gauche, au centre, à droite : ${bilan.vrais.join(', ')} ; deux fois de suite au même endroit : ${bilan.suites}.`; document.title = 'Robot : fini';
+})();
+</script>

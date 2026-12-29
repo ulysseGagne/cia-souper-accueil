@@ -169,8 +169,9 @@ function vivre(dt) {
   for (const p of menteurs) if ((p.tic -= dt) < 0) { p.tic = 0.45 + Math.random() * 0.9; p.to.gx = Math.random() < 0.72 ? (Math.random() < 0.5 ? -1 : 1) : 0; p.to.gy = Math.random() < 0.4 ? -0.6 : 0.1; p.to.smile = 0.3 + Math.random() * 0.55; }
   room.bubbles = room.bubbles.filter(b => T < b.t + b.d);
   if (etat === 'salle' && (mur -= dt) < 0) {
-    mur = large() ? 0.26 : 0.4; const { w, haut, bas } = place(), o = room.people.filter(p => !p.back && p.life > 0.6 && p.sx > 30 && p.sx < w - 30 && p.sy - p.sr * 1.35 > haut + 22 && p.sy < bas - 8 && room.bubbles.every(b => Math.hypot((b.p.sx - p.sx) * 0.55, b.p.sy - p.sy) > 42));
-    if (o.length && room.bubbles.length < (large() ? 9 : 5)) { const p = o[Math.random() * o.length | 0]; p.to.hand = Math.random() < 0.4 ? 1 : 0; room.bubbles.push({ p, t: T, d: 1.7 + Math.random() * 0.9, x: replique() }); }
+    mur = large() ? 0.26 : 0.4; const { w, haut, bas } = place(); if (room.bubbles.length >= Math.min(large() ? 9 : 5, Math.max(2, Math.round((w * (bas - haut)) / 26000)))) return;
+    const x = replique(), o = room.people.filter(p => { if (p.back || p.life < 0.6 || p.sx < 30 || p.sx > w - 30 || p.sy > bas - 8) return false; const a = boite(p, x); return a.y > haut + 2 && room.bubbles.every(b => !touche(a, boite(b.p, b.x))); });
+    if (o.length) { const p = o[Math.random() * o.length | 0]; p.to.hand = Math.random() < 0.4 ? 1 : 0; room.bubbles.push({ p, t: T, d: 1.7 + Math.random() * 0.9, x }); }
   }
 }
 /* ce qui se dit dans la salle : votre mensonge circule, jamais deux fois en même temps */
@@ -180,7 +181,7 @@ function replique() {
 /* à la fin, toucher quelqu'un le fait parler, et sa table se tourne vers lui */
 function proche(x, y) { let m = null, d = 1.7; for (const p of room.people) if (!p.back && p.life > 0.6) { const u = Math.hypot((x - p.sx) / p.sr, (y - p.sy - p.sr) / (p.sr * 1.7)); if (u < d) { d = u; m = p; } } return m; }
 function faireParler(p) {
-  room.bubbles = room.bubbles.filter(b => b.p !== p && Math.hypot((b.p.sx - p.sx) * 0.55, b.p.sy - p.sy) > 40); room.bubbles.push({ p, t: T, d: 2.2, x: replique() });
+  const x = replique(), a = boite(p, x); room.bubbles = room.bubbles.filter(b => b.p !== p && !touche(a, boite(b.p, b.x))); room.bubbles.push({ p, t: T, d: 2.2, x });
   for (const q of room.people) if (q.table === p.table) { pose(q, q === p ? 'yes' : 'laugh'); lookAt(q, q === p ? null : p); q.next = 1.6 + Math.random(); } p.to.hand = 1;
 }
 function badges() {
@@ -190,14 +191,17 @@ function badges() {
     if (oui) { g.moveTo(x - r * 0.42, y + r * 0.05); g.lineTo(x - r * 0.1, y + r * 0.38); g.lineTo(x + r * 0.45, y - r * 0.34); } else { g.moveTo(x - r * 0.34, y - r * 0.34); g.lineTo(x + r * 0.34, y + r * 0.34); g.moveTo(x + r * 0.34, y - r * 0.34); g.lineTo(x - r * 0.34, y + r * 0.34); } g.stroke();
   }
 }
-function petite(x, y, texte, s, k, fond, encre, police) { /* une petite bulle, dessinée dans la salle */
-  g.save(); g.translate(x, y); g.scale(k, k); g.font = `700 ${s}px ${police}`; const w = g.measureText(texte).width + s * 1.1, h = s * 1.75; g.fillStyle = fond;
-  g.beginPath(); g.roundRect(clamp(-w / 2, 6 - x, W - 6 - x - w), -h - s * 0.45, w, h, s * 0.75); g.moveTo(-s * 0.4, -s * 0.5); g.lineTo(0, 0); g.lineTo(s * 0.4, -s * 0.5); g.fill();
-  g.fillStyle = encre; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(texte, clamp(-w / 2, 6 - x, W - 6 - x - w) + w / 2, -h / 2 - s * 0.4); g.restore();
+/* une petite bulle, dessinée dans la salle : sa place, puis son dessin */
+function boite(p, texte) { const s = clamp(p.sr * 0.72, 10.5, 19), h = s * 1.75; g.font = `700 ${s}px "Shantell Sans", cursive`; const w = g.measureText(texte).width + s * 1.1; return { s, w, h, x: clamp(p.sx - w / 2, 6, W - 6 - w), y: p.sy - p.sr * 1.35 - s * 0.45 - h }; }
+const touche = (a, b) => a.x < b.x + b.w + 5 && b.x < a.x + a.w + 5 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+function petite(p, texte, k) {
+  const { s, w, h, x, y } = boite(p, texte), bas = y + h + s * 0.45; g.save(); g.translate(p.sx, bas); g.scale(k, k); g.translate(-p.sx, -bas); g.fillStyle = '#fff';
+  g.beginPath(); g.roundRect(x, y, w, h, s * 0.75); g.moveTo(p.sx - s * 0.4, bas - s * 0.5); g.lineTo(p.sx, bas); g.lineTo(p.sx + s * 0.4, bas - s * 0.5); g.fill();
+  g.fillStyle = '#1c1126'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(texte, x + w / 2, y + h / 2 + s * 0.05); g.restore();
 }
 function dessiner() {
   g.setTransform(D, 0, 0, D, 0, 0); drawRoom(g, T); badges();
-  for (const b of room.bubbles) { const a = T - b.t, k = doux ? 1 : Math.min(1, a / 0.16, (b.t + b.d - T) / 0.16); if (k > 0.05) petite(b.p.sx, b.p.sy - b.p.sr * 1.35, b.x, clamp(b.p.sr * 0.72, 10.5, 19), k, '#fff', '#1c1126', '"Shantell Sans", cursive'); }
+  for (const b of room.bubbles) { const a = T - b.t, k = doux ? 1 : Math.min(1, a / 0.16, (b.t + b.d - T) / 0.16); if (k > 0.05) petite(b.p, b.x, k); }
   bulles.forEach(placer);
 }
 let av = 0, cout = 6, vues = 0;
