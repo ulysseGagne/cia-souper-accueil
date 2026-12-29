@@ -60,13 +60,13 @@ async function partie(w, ou, a, b, c, facon) {
       viser(w, d, ou); if (F.deborde) dire(ou, 'la carte de fin défile'); if (F.vous > F.haut && F.x > F.gauche) dire(ou, '« Vous » caché par la carte'); return { t, votes: votes.map(x => x.v) };
     }
   }
-  dire(ou, `partie jamais finie (${facon}, ${e('etat')})`); return null;
+  dire(ou, `partie jamais finie (${facon}, ${e('etat')}, choix ${e('!!clic')}, devine ${e('!!devine')}, téléphone à ${Math.round(d.querySelector('#tel').getBoundingClientRect().top)}, onglet ${document.visibilityState})`); return null;
 }
 
 (async () => {
   const t = $('#t'), t0 = performance.now(); t.innerHTML = '<tr><th>Taille</th><th>Parties</th><th>Patiente (s)</th><th>Pressée (s)</th><th>Folle (s)</th><th>Nœuds, avant → après</th><th>Fautes</th></tr>';
   for (const ou of TAILLES) {
-    const [w0, h0] = ou.split('x'), f = document.createElement('iframe'); f.width = w0; f.height = h0; f.src = PAGE + '?' + Date.now(); document.body.append(f); await new Promise(ok => (f.onload = ok)); const w = f.contentWindow; await w.document.fonts.ready; w.eval(REGARDER); w.eval('requestAnimationFrame = () => 0'); /* seul le robot fait avancer l’horloge */
+    const [w0, h0] = ou.split('x'), f = document.createElement('iframe'); f.width = w0; f.height = h0; f.src = PAGE + '?' + Date.now(); document.body.append(f); await new Promise(ok => (f.onload = ok)); const w = f.contentWindow; await w.document.fonts.ready; w.eval(REGARDER); w.eval('requestAnimationFrame = () => 0; Element.prototype.animate = () => 0'); w.document.head.append(Object.assign(w.document.createElement('style'), { textContent: '*,*::before,*::after{transition:none!important;animation:none!important}' })); /* seul le robot fait avancer l’horloge ; et dans un onglet caché, rien ne glisse */
     w.onerror = (m, s, l) => { dire(ou, `erreur : ${m} (${l})`); }; w.addEventListener('unhandledrejection', x => dire(ou, 'promesse : ' + (x.reason && x.reason.message))); w.document.addEventListener('click', x => x.target.closest('a') && x.preventDefault(), true);
     const avant = w.document.querySelectorAll('*').length, durees = { patiente: [], 'pressée': [], folle: [] }, av = [...fautes.values()].reduce((x, y) => x + y, 0);
     for (let i = 0; i < N; i++) { const facon = ['patiente', 'pressée', 'folle'][i % 3], j = i / 3 | 0; $('#etat').textContent = `${ou} : partie ${i + 1} sur ${N}`; let r = null; try { r = await partie(w, ou, j % 3, (j / 3 | 0) % 3, (j + (j / 3 | 0)) % 3, facon); } catch (x) { dire(ou, 'arrêt : ' + x.message); } if (r) durees[facon].push(r.t); if (facon === 'folle') w.avant = null; await souffler(); }
