@@ -58,6 +58,8 @@ function allumer(k, net) {
 }
 
 /* ---------- le téléphone ---------- */
+/* ce qui vient d'apparaître sous un doigt pressé n'est pas encore un choix */
+let montre = 0; const tropTot = s => T - montre < s;
 function masque() { const c = document.createElement('canvas'), x = (c.width = 132, c.height = 132, c.getContext('2d')); x.scale(52, 52); x.translate(1.27, 1.16); disguise(x, 0, 0, 1); return c; }
 const noeud = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = fr(x); return e; };
 const COCHE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.8 8.3 15 16 5.6"/></svg>', CROIX = COCHE.replace(/d="[^"]*"/, 'd="M5 5l10 10M15 5 5 15"');
@@ -66,8 +68,8 @@ function telephone(o) {
   if (o.role) { const r = noeud('p', 'role'); if (o.masque) r.append(masque()); r.append(fr(o.role)); ecran.append(r); }
   if (o.q) ecran.append(noeud('p', 'q', o.q)); if (o.aide) ecran.append(noeud('p', o.choix ? 'aide' : 'aide seul', o.aide));
   if (o.votes) { const v = noeud('div', 'votes'); v.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 5; i++) v.append(noeud('i')); ecran.append(v); o.votes.forEach((x, i) => cocher(i, x)); }
-  if (o.choix) { const c = noeud('div', 'choix'); o.choix.forEach((t, i) => { const b = noeud('button', '', t); b.type = 'button'; b.onclick = () => { if (clic) { const f = clic; clic = null; f({ i, de: b.getBoundingClientRect() }); } }; c.append(b); }); ecran.append(c); if (clavier) c.firstChild.focus({ preventScroll: true }); }
-  ecran.classList.add('change'); tel.getAnimations().forEach(a => a.cancel()); telTop = cote ? H : H - tel.offsetHeight;
+  if (o.choix) { const c = noeud('div', 'choix'); o.choix.forEach((t, i) => { const b = noeud('button', '', t); b.type = 'button'; b.onclick = () => { if (clic && !tropTot(0.5)) { const f = clic; clic = null; f({ i, de: b.getBoundingClientRect() }); } }; c.append(b); }); ecran.append(c); if (clavier) c.firstChild.focus({ preventScroll: true }); }
+  montre = T; ecran.classList.add('change'); tel.getAnimations().forEach(a => a.cancel()); telTop = cote ? H : H - tel.offsetHeight;
   const dy = avant - tel.getBoundingClientRect().top; if (!doux && Math.abs(dy) > 2 && avant < H + 400) tel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.3,1.2,.5,1)' });
   bougeCam(0.7);
 }
@@ -111,12 +113,12 @@ const tous = (nom, fn) => cinq.forEach((p, i) => { pose(p, typeof nom === 'funct
 const regardez = () => cinq.forEach((p, i) => apres(140 + (i * 3 % 5) * 85, () => { pose(p, 'listen'); lookAt(p, null); }));
 async function parle(p, texte, ms) { bulle(p, texte); await wait(ms || LIRE(texte)); }
 async function suite(s) { for (const [k, t, vers] of s) { const p = P[k]; ecoute(p); pose(p, 'yes'); lookAt(p, P[vers]); pose(P[vers], 'smile'); lookAt(P[vers], p); await parle(p, t); } }
-/* un tour de table : chacun réfléchit, décide, se nomme et répond */
+/* un tour de table : chacun réfléchit, décide, se nomme et répond ; les ronds du téléphone suivent les places, de gauche à droite */
 async function tour(avis) {
-  const v = [];
+  const v = []; let n = 0;
   for (const k of TOUR) {
-    const p = P[k], [oui, texte] = avis(k); pose(p, 'think'); lookAt(p, null); await wait(v.length ? 240 : 380);
-    v.push(oui); cocher(v.length - 1, oui); p.vote = oui ? 1 : -1; p.voteT = T; p.lifeTo = p.namedTo = 1; pose(p, oui ? 'yes' : 'no'); lookAt(p, null); room.tables[0].lifeTo = Math.max(room.tables[0].lifeTo, v.length / 5);
+    const p = P[k], i = PLACES.indexOf(k), [oui, texte] = avis(k); pose(p, 'think'); lookAt(p, null); await wait(n++ ? 240 : 380);
+    v[i] = oui; cocher(i, oui); p.vote = oui ? 1 : -1; p.voteT = T; p.lifeTo = p.namedTo = 1; pose(p, oui ? 'yes' : 'no'); lookAt(p, null); room.tables[0].lifeTo = Math.max(room.tables[0].lifeTo, n / 5);
     cinq.forEach(q => { if (q !== p && q.poseName === 'listen' && q.lifeTo) pose(q, 'smile'); }); ecoute(p); await parle(p, texte);
   }
   return v;
@@ -139,7 +141,7 @@ async function jouer() {
   const trio = [Math.random() < 0.5 ? P.maelle : P.ousmane, P.adele, P.salma]; let h; do h = Math.random() * 3 | 0; while (h === dernier); dernier = h;
   const faux = melange(M2.faux), dits = trio.map((p, i) => (i === h ? M2.vrai : faux.pop())), bs = [];
   for (let i = 0; i < 3; i++) { const p = trio[i]; pose(p, i === h ? 'honest' : 'liar'); lookAt(p, null); if (i !== h) { menteurs.push(p); p.sweatTo = 0.7; p.tic = 0.3; } bs.push(bulle(p, dits[i], { tag: 'button', col: i + 1 })); await wait(900 + dits[i].length * 26); }
-  const c = await new Promise(ok => { devine = { trio, ok }; bs.forEach((b, i) => { b.el.classList.add('pret'); b.el.onclick = () => choisir(i); }); if (clavier) bs[0].el.focus({ preventScroll: true }); const d = devine; apres(9000, () => { if (devine === d) menteurs.forEach(p => { p.sweatTo = 1; p.disguiseTo = 0.45; }); }); });
+  const c = await new Promise(ok => { devine = { trio, ok }; montre = T; bs.forEach((b, i) => { b.el.classList.add('pret'); b.el.onclick = () => choisir(i); }); if (clavier) bs[0].el.focus({ preventScroll: true }); const d = devine; apres(9000, () => { if (devine === d) menteurs.forEach(p => { p.sweatTo = 1; p.disguiseTo = 0.45; }); }); });
   const bien = c === h; menteurs = []; document.body.style.cursor = '';
   bs.forEach((b, i) => { b.el.disabled = true; b.el.classList.remove('pret'); b.el.classList.add(i === h ? 'vrai' : 'faux'); });
   tous(p => (p === trio[h] ? (bien ? 'yes' : 'proud') : 'laugh')); trio.forEach((p, i) => { p.sweatTo = 0; if (i !== h) p.disguiseTo = 1; });
@@ -159,9 +161,9 @@ async function jouer() {
   taire(); tous('laugh'); etat = 'salle'; room.auto = true; tel.classList.add('loin'); dit.textContent = '';
   titre2.textContent = `${FIN.quand(T - partiA)}, personne ne se parlait.`; fin.querySelector('.vous').replaceChildren(...FIN.vous(n1, n3).flatMap(x => [noeud('span', '', x), ' '])); bougeCam(5);
   for (let i = 8; i <= 15; i++) apres(900 + (i - 8) * 380, () => allumer(i)); [...room.tables].sort((a, b) => a.far - b.far).forEach((t, i) => apres(1500 + i * 260, () => (t.foodTo = 1)));
-  await wait(2100); titre2.classList.add('la'); await wait(3900); fin.classList.remove('cache'); titre2.classList.add('pousse'); room.bubbles = []; mur = 0.8; bougeCam(0.9); if (clavier) fin.querySelector('.vous').focus({ preventScroll: true });
+  await wait(2100); titre2.classList.add('la'); await wait(3900); fin.classList.remove('cache'); fin.querySelector('nav').style.pointerEvents = 'none'; apres(600, () => (fin.querySelector('nav').style.pointerEvents = '')); titre2.classList.add('pousse'); room.bubbles = []; mur = 0.8; bougeCam(0.9); if (clavier) fin.querySelector('.vous').focus({ preventScroll: true });
 }
-function choisir(i) { if (devine) { const d = devine; devine = null; d.ok(i); } }
+function choisir(i) { if (devine && !tropTot(0.35)) { const d = devine; devine = null; d.ok(i); } }
 function commencer(encore) {
   attentes = []; plusTard = []; clic = devine = null; menteurs = []; taire(); room.bubbles = []; room.auto = false; etat = 'debut';
   cinq.forEach(p => { p.lifeTo = p.namedTo = p.disguiseTo = p.sweatTo = p.vote = 0; pose(p, 'phone'); lookAt(p, null, 0); p.to.yaw = p.rest * 0.4; });

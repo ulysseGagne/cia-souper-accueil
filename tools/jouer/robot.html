@@ -30,7 +30,7 @@ const REGARDER = `window.regarder = () => {
   if (etat === 'debut' && !entete.classList.contains('parti')) { const p = project(0, HEAD_Y + HEAD * 1.4, 0.98); if (p.y < entete.offsetHeight - 26) f.push('têtes sous le titre'); }
   if (attentes.length > 1) f.push('deux attentes à la fois');
   return f;
-}; window.ou = () => ({ etat, clic: !!clic, devine: !!devine, T, fin: !fin.classList.contains('cache') }); window.avance = presser => { if (presser && !clic && !devine) presse = true; pas(0.05); }`;
+}; window.ou = () => ({ etat, clic: !!clic && !tropTot(0.5), devine: !!devine && !tropTot(0.35), T, fin: !fin.classList.contains('cache') }); window.avance = presser => { if (presser && !clic && !devine) presse = true; pas(0.05); }`;
 
 async function partie(w, ou, a, b, c, facon) {
   const d = w.document, e = x => w.eval(x), votes = []; let k = 0, pas = 0, debut = 0, n = 0, lu = false;
@@ -39,8 +39,9 @@ async function partie(w, ou, a, b, c, facon) {
     w.avance(facon === 'pressée' && pas % 3 === 0 && n); for (let i = 0; i < 6; i++) await null;
     if (performance.now() - souffle > 60) { await souffler(); souffle = performance.now(); }
     if (pas % 9 === 0) { for (const f of w.regarder()) dire(ou, f); } if (pas % 60 === 0) e('dessiner()');
-    if (facon === 'folle' && Math.random() < 0.12) { const x = Math.random() * e('W'), y = Math.random() * e('H'), el = sous(d, x, y); { el.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y })); const bt = el.closest('button'); if (bt && bt.id !== 'rejouer') { if (bt.closest('.choix') && e('!!clic')) n++; bt.click(); bt.click(); } } }
+    if (facon === 'folle' && Math.random() < 0.12) { const x = Math.random() * e('W'), y = Math.random() * e('H'), el = sous(d, x, y); { el.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y })); const bt = el.closest('button'); if (bt && bt.id !== 'rejouer') { if (bt.closest('.choix') && w.ou().clic) n++; bt.click(); bt.click(); } } }
     const q = w.ou();
+    if (facon === 'pressée' && !q.clic && e('!!clic')) { d.querySelector('.choix button').click(); if (!e('!!clic')) dire(ou, 'un choix pris trop tôt'); } /* le doigt était déjà là */
     if (q.clic && facon !== 'folle') { if (++k > (facon === 'pressée' ? 1 : 12)) { k = 0; const bs = d.querySelectorAll('.choix button'); bs[n++ ? c : a].click(); if (facon === 'pressée') bs[0].click(); } }
     else if (q.devine && facon !== 'folle' && ++k > (facon === 'pressée' ? 1 : 30)) { k = 0; const h = e('devine.trio.findIndex((p, i) => bulles.find(b => b.p === p).el.textContent === fr(M2.vrai))'); bilan.vrais[h]++; if (h === w.avant) bilan.suites++; w.avant = h; const bs = e('bulles.filter(b => b.col).map(b => b.el)'); bs[b].click(); bs[(b + 1) % 3].click(); }
     if (!debut && q.etat !== 'debut') debut = q.T;

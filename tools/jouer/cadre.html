@@ -10,7 +10,7 @@ const jeux = () => [...document.querySelectorAll('iframe')].map(f => f.contentWi
 const joue = (w, a, b, c, v = 20) => new Promise(ok => {
   w.eval(`vitesse = ${v}`); let k = 0;
   const h = setInterval(() => {
-    const q = w.eval('({ salle: etat === "salle", clic: !!clic, devine: !!devine })');
+    const q = w.eval('({ salle: etat === "salle", clic: !!clic && !tropTot(0.5), devine: !!devine && !tropTot(0.35) })');
     if (q.clic) w.document.querySelectorAll('.choix button')[k++ ? c : a].click(); else if (q.devine) w.eval(`choisir(${b})`);
     if (q.salle) { clearInterval(h); w.eval('vitesse = 1'); ok(); }
   }, 20);

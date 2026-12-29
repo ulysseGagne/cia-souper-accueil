@@ -32,7 +32,7 @@ const M2 = {
 };
 
 const M3 = {
-  role: 'Vous dites vrai.', q: 'Un jeu vidéo du club se joue sans les mains. Avec quoi?', aide: "Cette fois, c'est la vérité.\nFaites-la croire.",
+  role: 'Cette fois, dites vrai.', q: 'Un jeu vidéo du club se joue sans les mains. Avec quoi?', aide: 'Trois façons de le dire.\nConvainquez la table.',
   choix: [
     { dit: 'Avec la pensée.', leandre: [0, 'Deuxième phrase de la soirée : non.'] },
     { dit: 'Avec la pensée. Pour vrai.', leandre: [0, 'Deuxième phrase : « pour vrai », ça sonne faux.'] },
@@ -43,7 +43,7 @@ const M3 = {
     ousmane: ['Ah non. Pas deux fois.'], adele: ['Récidive.', "Cette fois, j'accepte ton témoignage."],
     maelle: ["J'ai appelé ma mère pour les caribous. Non.", "Ça, ça ne s'invente pas. J'y crois."], salma: ["Ma grand-mère non plus, je ne la crois qu'une fois.", "Tu rougis quand tu mens. Là, non. J'y crois."],
   },
-  vrai: "Un oiseau virtuel, piloté par les ondes du cerveau. C'était vrai.",
+  vrai: "Une IA lit les ondes du cerveau et fait voler un oiseau à l'écran. C'était vrai.",
   suite: [['leandre', "Troisième phrase : on s'inscrit ensemble?", 'adele']],
 };
 
