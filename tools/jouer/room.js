@@ -10,7 +10,7 @@ const HAIRS = ['#1d1420', '#231a33', '#4a2a1c', '#7a4524', '#a4652f', '#d9a441',
 const TOPS = ['#ef4136', '#f2a71b', '#1f7a63', '#25366f', '#8d2f5b', '#2f9fb0', '#fff1d6', '#5b3fa0', '#e87ba0', '#3c3246'];
 const CUTS = ['short', 'short', 'long', 'long', 'bob', 'pony', 'bun', 'curly', 'afro', 'short', 'hijab', 'tuque'];
 
-const room = { tables: [], people: [], bubbles: [], life: 0, narrow: 1, zBack: 14 };
+const room = { tables: [], people: [], bubbles: [], life: 0, narrow: 1, zBack: 14, titre: 0 };
 const cam = { x: 0, y: 1.66, z: -3.15, pitch: 0.05, f: 900, ox: 0, oy: 0 };
 let view = { w: 800, h: 600 };
 
@@ -31,12 +31,12 @@ function stranger(r) {
 function buildRoom(narrow, five) {
   const r = rand(4021), n = narrow, wide = n > 0.72; room.narrow = n; room.tables = []; room.people = []; room.bubbles = [];
   const spots = wide
-    ? [[0, 0], [-4.7, 0.2], [4.7, 0.2], [-2.5, 3.5], [2.5, 3.5], [-7.2, 3.6], [7.2, 3.6], [0, 6.8], [-4.8, 6.9], [4.8, 6.9], [-9.4, 7], [9.4, 7], [-2.5, 10.2], [2.5, 10.2], [7.2, 10.2]]
+    ? [[0, 0], [-4.7, 0.2], [4.7, 0.2], [-2.5, 3.5], [2.5, 3.5], [-7.2, 3.6], [7.2, 3.6], [0, 6.8], [-4.8, 6.9], [4.8, 6.9], [-9.6, 10.3], [9.6, 10.3], [-4.9, 10.2], [4.9, 10.2], [0, 10.2]]
     : [[0, 0], [-2.7, 0.7], [2.7, 0.7], [0.1, 3.5], [-2.6, 4.2], [2.75, 4.1], [-0.1, 7], [-2.8, 7.6], [2.65, 7.6], [0.1, 10.5], [-2.65, 11], [2.8, 11.1], [-0.1, 14], [-2.75, 14.4], [2.7, 14.5]];
   room.zBack = Math.max(...spots.map(s => s[1])) + 2.6;
   const big = [2, 5, 8, 9, 13]; // cinq tables de 7, dix de 6 : 95 personnes
   spots.forEach(([x, z], i) => {
-    const T = { i, x, z, rx: 1.24 * n + 0.1, rz: 0.72, life: 0, lifeTo: 0, food: i ? 1 : 0, foodTo: i ? 1 : 0, far: Math.hypot(x, z * 0.8) }; room.tables.push(T);
+    const T = { i, x, z, rx: 1.24 * n + 0.1, rz: 0.72, life: 0, lifeTo: 0, food: 0, foodTo: 0, far: Math.hypot(x, z * 0.8) }; room.tables.push(T);
     const seats = i ? [[-0.88, 0.86], [0, 0.98], [0.88, 0.86], [-1.5, -0.08], [1.5, -0.08], ...(big.includes(i) ? [[-0.5, -0.98], [0.5, -0.98]] : [[0, -0.98]])] : [[-1.5, -0.12], [-0.9, 0.8], [0, 0.98], [0.9, 0.8], [1.5, -0.12]];
     seats.forEach(([sx, sz], j) => {
       const p = i ? makePerson('', stranger(r)) : five[j], side = Math.abs(sx) > 1.2;
@@ -81,21 +81,22 @@ function drawLights(g, t) {
   const n = room.narrow > 0.72 ? 9.8 : 4.2, N = 15;
   for (let w = 0; w < 3; w++) {
     const z = [2.1, 6.4, 11][w] * (room.zBack / 13), P = i => { const u = i / (N - 1) * 2 - 1, sag = 1 - Math.pow(((i / (N - 1)) * 3 % 1) * 2 - 1, 2); return project(u * n, 3.25 - sag * 0.32, z); };
-    g.strokeStyle = 'rgba(8,10,30,.55)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < N; i++) { const p = P(i); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } g.stroke();
-    for (let i = 0; i < N; i++) { const p = P(i), T = room.tables[(i * 4 + w * 5) % 15], on = clamp(T.life * (0.86 + 0.14 * Math.sin(t * 3 + i * 7))), r = Math.max(1.4, 0.055 * p.k);
+    const bord = room.titre, fil = g.createLinearGradient(0, bord, 0, bord + 34); fil.addColorStop(0, bord ? 'rgba(8,10,30,0)' : 'rgba(8,10,30,.55)'); fil.addColorStop(1, 'rgba(8,10,30,.55)'); g.strokeStyle = fil; g.lineWidth = 1; /* rien derrière le titre de la fin */ g.beginPath(); for (let i = 0; i < N; i++) { const p = P(i); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } g.stroke();
+    for (let i = 0; i < N; i++) { const p = P(i), T = room.tables[(i * 4 + w * 5) % 15], on = clamp(T.life * (0.86 + 0.14 * Math.sin(t * 3 + i * 7))), r = Math.max(1.4, 0.055 * p.k); g.globalAlpha = bord > 1 ? clamp((p.y - bord) / 34) : 1; if (!g.globalAlpha) continue;
       if (on > 0.05) { const h = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5); h.addColorStop(0, `rgba(255,236,170,${0.75 * on})`); h.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = h; g.fillRect(p.x - r * 5, p.y - r * 5, r * 10, r * 10); }
       g.fillStyle = css(mix([40, 54, 110], [255, 247, 214], on)); g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
   }
 }
 
 function drawRoom(g, t) {
   const { w, h } = view, L = room.life, base = project(0, 0, room.zBack), hz = clamp(base.y, -50, h);
   /* mur et plancher : la nuit, puis le jour de la salle */
-  let sky = g.createLinearGradient(0, 0, 0, Math.max(1, hz)); sky.addColorStop(0, css(mix([9, 13, 40], SUN, L))); sky.addColorStop(1, css(mix([19, 27, 74], [255, 200, 112], L))); g.fillStyle = sky; g.fillRect(0, 0, w, hz + 1);
+  let sky = g.createLinearGradient(0, 0, 0, Math.max(1, hz)); sky.addColorStop(0, css(mix([9, 13, 40], [84, 28, 84], L))); sky.addColorStop(0.5, css(mix([14, 20, 57], [196, 70, 74], L))); sky.addColorStop(1, css(mix([19, 27, 74], [255, 178, 92], L))); g.fillStyle = sky; g.fillRect(0, 0, w, hz + 1);
   sky = g.createLinearGradient(0, hz, 0, h); sky.addColorStop(0, css(mix([15, 22, 62], [251, 172, 84], L))); sky.addColorStop(1, css(mix([7, 10, 32], [236, 128, 56], L))); g.fillStyle = sky; g.fillRect(0, hz, w, h - hz);
   /* la chaleur autour de chaque table qui parle */
   for (const T of room.tables) if (T.life > 0.01) {
-    const c = project(T.x, 1.0, T.z), r = 3.1 * c.k * (0.55 + 0.45 * T.life) * (room.narrow > 0.72 ? 1 : 0.78), a = T.life * (1 - L * 0.65); if (c.x + r < 0 || c.x - r > w) continue;
+    const c = project(T.x, 1.0, T.z), r = 3.1 * c.k * (0.55 + 0.45 * T.life) * (room.narrow > 0.72 ? 1 : 0.78), a = T.life * (1 - L * 0.88); if (c.x + r < 0 || c.x - r > w) continue;
     g.save(); g.translate(c.x, c.y); g.scale(1, 0.82); const q = g.createRadialGradient(0, 0, r * 0.12, 0, 0, r); q.addColorStop(0, css(SUN, a)); q.addColorStop(0.55, css(SUN2, 0.75 * a)); q.addColorStop(1, css(SUN2, 0)); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
   }
   drawLights(g, t);
@@ -104,8 +105,10 @@ function drawRoom(g, t) {
   for (const { T, p, d } of items) {
     if (d < 0.9) continue; if (T) { drawTable(g, T); continue; }
     const q = project(p.x, HEAD_Y, p.z), Rr = HEAD * q.k * p.size; p.sx = q.x; p.sy = q.y; p.sr = Rr; if (q.x < -Rr * 2.5 || q.x > w + Rr * 2.5 || q.y > h + Rr * 2) continue;
+    if (p.rest && Rr > 7) { const ch = css(mix([13, 18, 50], [150, 70, 34], p.table.life)); g.fillStyle = ch; g.beginPath(); g.roundRect(q.x - Rr * 1.3, q.y + Rr * 4.1, Rr * 2.6, Rr * 0.5, Rr * 0.2); g.rect(q.x - Rr * 1.05, q.y + Rr * 4.4, Rr * 0.22, Rr * 1.5); g.rect(q.x + Rr * 0.83, q.y + Rr * 4.4, Rr * 0.22, Rr * 1.5); g.fill(); }
     if (p === room.you) g.globalAlpha = p.show; drawPerson(g, p, q.x, q.y, Rr, { back: p.back }); g.globalAlpha = 1;
-    if (p.back && Rr > 5) { const b = Rr; g.fillStyle = css(mix([13, 18, 50], [150, 70, 34], p.table.life), p === room.you ? p.show : 1); g.beginPath(); g.roundRect(q.x - b * 1.15, q.y + b * 2.35, b * 2.3, b * 2.2, b * 0.35); g.fill(); }
+    if (p.back && Rr > 5) { const b = Rr; g.fillStyle = css(mix([13, 18, 50], [150, 70, 34], p.table.life), p === room.you ? p.show : 1); g.beginPath(); g.roundRect(q.x - b * 1.15, q.y + b * 2.35, b * 2.3, b * 2.2, b * 0.35); g.fill();
+      if (p === room.you) { g.fillStyle = `rgba(255,255,255,${p.show})`; g.font = `800 ${b * 0.92}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Vous', q.x, q.y + b * 3.42); } }
   }
 }
 
@@ -114,8 +117,8 @@ function stepRoom(dt, t) {
   room.life = 0; for (const T of room.tables) { T.life += (T.lifeTo - T.life) * (1 - Math.exp(-dt * 2.6)); T.food += (T.foodTo - T.food) * (1 - Math.exp(-dt * 7)); room.life += T.life / 15; }
   room.life = Math.pow(room.life, 2.2); stepPerson(room.you, dt, t);
   for (const p of room.people) {
-    if (p.table.i) {
-      p.lifeTo = p.table.lifeTo; if ((p.next -= dt) < 0) {
+    if (p.table.i || room.auto) {
+      if (p.table.i) p.lifeTo = p.table.lifeTo; if ((p.next -= dt) < 0) {
         p.next = 0.7 + Math.random() * 2.2;
         if (p.table.lifeTo > 0.5) { const m = room.people.filter(q => q.table === p.table && q !== p), q = m[Math.random() * m.length | 0]; pose(p, ['laugh', 'smile', 'yes', 'no', 'gasp', 'laugh', 'smile'][Math.random() * 7 | 0]); lookAt(p, q); if (Math.random() < 0.3) p.to.hand = 1; }
         else { pose(p, 'phone'); p.to.yaw = p.rest * 0.6 + (Math.random() - 0.5) * 0.16; }

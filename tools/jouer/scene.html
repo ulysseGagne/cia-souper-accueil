@@ -2,7 +2,7 @@
 <canvas id="c"></canvas><script src="people.js"></script><script src="cast.js"></script><script src="room.js"></script><script>
 /* scene.html?w=390&h=844&s=nuit|table|salle : la salle, arrêtée à un moment */
 const q = new URLSearchParams(location.search), w = +(q.get('w') || innerWidth), h = +(q.get('h') || innerHeight), s = q.get('s') || 'nuit', c = document.getElementById('c'), g = c.getContext('2d'), D = 2;
-c.width = w * D; c.height = h * D; c.style.width = w + 'px'; view = { w, h }; const n = Math.max(0.5, Math.min(1, (w / h) * 0.66)); buildRoom(n, ['maelle', 'ousmane', 'josephine', 'leandre', 'nour'].map(k => makePerson(CAST[k].name, CAST[k].look)));
+c.width = w * D; c.height = h * D; c.style.width = w + 'px'; view = { w, h }; const n = Math.max(0.5, Math.min(1, (w / h) * 0.66)); buildRoom(n, ['maelle', 'ousmane', 'adele', 'leandre', 'nour'].map(k => makePerson(CAST[k].name, CAST[k].look)));
 const set = o => Object.assign(cam, o);
 set({ ox: w / 2, oy: h * +(q.get('oy') || 0.42), f: +(q.get('f') || (n > 0.7 ? w * 0.72 : w * 1.55)), y: +(q.get('y') || 1.66), z: +(q.get('z') || -3.15), pitch: +(q.get('p') || 0.05) });
 if (s !== 'nuit') { room.tables[0].lifeTo = 1; room.tables[0].foodTo = 1; room.people.slice(0, 5).forEach((p, i) => { p.lifeTo = 1; p.namedTo = 1; pose(p, ['laugh', 'yes', 'no', 'laugh', 'gasp'][i]); lookAt(p, i === 2 ? null : room.people[[1, 0, 2, 2, 3][i]]); }); }

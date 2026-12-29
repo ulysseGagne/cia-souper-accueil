@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Cadre : la page à la taille d'un téléphone</title>
+<style>body{margin:0;background:#777;display:flex;gap:16px;padding:12px;align-items:flex-start;flex-wrap:wrap}iframe{border:0;background:#000;flex:none}</style>
+<body>
+<script>
+/* cadre.html?p=page.html&t=390x664,360x640 : une ou plusieurs tailles côte à côte (essais seulement).
+   Dans la console : tous(1, 0, 2) joue la même partie partout, en vitesse, et s'arrête à la salle. */
+const u = new URLSearchParams(location.search);
+for (const t of (u.get('t') || '390x664').split(',')) { const [w, h] = t.split('x'), f = document.createElement('iframe'); f.width = w; f.height = h; f.src = u.get('p') || 'page.html'; f.style.zoom = u.get('e') || 1; document.body.append(f); }
+const jeux = () => [...document.querySelectorAll('iframe')].map(f => f.contentWindow);
+const joue = (w, a, b, c, v = 20) => new Promise(ok => {
+  w.eval(`vitesse = ${v}`); let k = 0;
+  const h = setInterval(() => {
+    const q = w.eval('({ salle: etat === "salle", clic: !!clic, devine: !!devine })');
+    if (q.clic) w.document.querySelectorAll('.choix button')[k++ ? c : a].click(); else if (q.devine) w.eval(`choisir(${b})`);
+    if (q.salle) { clearInterval(h); w.eval('vitesse = 1'); ok(); }
+  }, 20);
+});
+const tous = (a, b, c, v) => Promise.all(jeux().map(w => joue(w, a, b, c, v)));
+</script>
