@@ -833,13 +833,15 @@ function tic(ms) {
 
 /* ---------- les gestes ---------- */
 const qui = (x, y) => { let m = -1, d = 9; devine.trio.forEach((p, i) => { const u = Math.abs(x - p.sx) / p.sr; if (u < 1.75 && u < d && y > p.sy - p.sr * 1.7 && y < p.sy + p.sr * 3.8) { d = u; m = i; } }); return m; };
+/* un toucher fait avancer l'histoire, sauf le deuxième d'un double toucher : ce qui vient d'arriver resterait inaperçu */
+const plusVite = () => { if (!clic && etat !== 'debut' && !tropTot(0.35)) presse = true; };
 addEventListener('pointerdown', e => {
   clavier = false; if (e.target.closest('button,a,#fin')) return;
   if (devine) { const i = qui(e.clientX, e.clientY); if (i >= 0) choisir(i); return; }
-  const p = etat === 'salle' && proche(e.clientX, e.clientY); if (p) faireParler(p); else if (!clic && etat !== 'debut') presse = true;
+  const p = etat === 'salle' && proche(e.clientX, e.clientY); if (p) faireParler(p); else plusVite();
 });
 addEventListener('pointermove', e => { if (devine || etat === 'salle') document.body.style.cursor = (devine ? qui(e.clientX, e.clientY) >= 0 : proche(e.clientX, e.clientY)) ? 'pointer' : ''; });
-addEventListener('keydown', e => { clavier = true; if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !e.target.closest('button,a') && !clic && !devine && etat !== 'debut') presse = true; });
+addEventListener('keydown', e => { clavier = true; if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !e.target.closest('button,a') && !devine) plusVite(); });
 addEventListener('resize', mesurer);
 $('#rejouer').onclick = () => commencer(true);
 mesurer(); commencer(); requestAnimationFrame(t => { av = t; tic(t); }); document.fonts.ready.then(mesurer);
