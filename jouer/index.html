@@ -54,6 +54,7 @@ button.b:hover{background:#fff3c9}button.b:hover i{border-top-color:#fff3c9}
 .g-faux .role{color:var(--faux)}.g-vrai .role{color:var(--vrai)}
 .q{font-size:1.156em;line-height:1.26;font-weight:650;margin-top:.27em;text-wrap:balance}
 .aide{white-space:pre-line;font-size:.906em;line-height:1.32;color:#bcc7f3;margin-top:.35em;text-wrap:balance}
+.aide.seul{color:#fff;font-weight:700;font-size:1.04em}
 .choix{display:grid;gap:.5em;margin-top:.69em}
 .choix button{text-wrap:balance;min-height:2.79em;padding:.42em .5em .48em;border-radius:1.45em;font:700 1.03em/1.15 var(--voix);color:var(--encre);background:var(--faux);box-shadow:0 3px 0 rgba(4,6,26,.45);transition:transform .1s,filter .15s}
 .g-vrai .choix button{background:var(--vrai)}
@@ -93,7 +94,7 @@ button.b:hover{background:#fff3c9}button.b:hover i{border-top-color:#fff3c9}
 <header>
   <p class="pb">Un souper de 95 personnes qui ne se connaissent pas.</p>
   <h1>Une app pour briser la glace</h1>
-  <p class="faits"><span>Trois jeux sur téléphone · 11 septembre 2026</span><b> · </b><span>inscriptions aux projets doublées le soir même</span></p>
+  <p class="faits"><span>Trois jeux sur téléphone · 11 septembre 2026</span><b> · </b><span>inscriptions aux projets du club doublées le soir même</span></p>
 </header>
 <main>
   <div id="bulles"></div>
@@ -136,7 +137,7 @@ const FACE = {
   smile: 0, mouth: 0, joy: 0, blush: 0, phone: 0, hand: 0, hop: 0,
 };
 const POSES = {
-  phone:  { pitch: 0.95, open: 0.12, gy: 0.9, smile: -0.12, phone: 1 },
+  phone:  { pitch: 0.95, open: 0.12, gy: 0.9, smile: -0.04, phone: 1 },
   listen: { raise: 0.45, open: 1.1, smile: -0.02 },
   doubt:  { raise: 0.25, cock: 0.95, open: 0.78, smile: -0.18, tilt: 0.1 },
   think:  { raise: -0.5, cock: 0.2, open: 0.56, smile: -0.25, gx: 0.5, gy: -0.5, tilt: -0.05 },
@@ -314,7 +315,14 @@ function face(g, p, C, sx, sy, turn, fine) {
   for (const s of [-1, 1]) {
     const x = sx + s * ex, near = s * F.yaw < 0 ? 1 : 1 - Math.abs(F.yaw) * 0.18, o = clamp(F.open * blink, 0, 1.4);
     const shut = Math.max(F.joy, o < 0.2 ? 1 : 0);
-    if (shut > 0.5) { /* paupières baissées, ou yeux qui rient */
+    if (fine && F.phone > 0.4 && F.joy < 0.5 && F.open < 0.45) { /* le regard baissé vers le téléphone : la paupière à mi-chemin, l'iris dessous */
+      const rx = 0.185 * near, y = ey + 0.03, bas = p.blink ? 0.02 : 0.15;
+      g.save(); g.beginPath(); g.moveTo(x - rx, y); g.quadraticCurveTo(x, y + bas * 2, x + rx, y); g.closePath(); g.clip();
+      g.fillStyle = C.white; g.fillRect(x - 0.2, y - 0.02, 0.4, 0.3); g.fillStyle = C.ink; ell(g, x + F.gx * 0.05 + F.yaw * 0.04, y + 0.05, 0.1, 0.1); g.fill(); g.restore();
+      g.fillStyle = C.skinDark; g.beginPath(); g.moveTo(x - rx, y); g.quadraticCurveTo(x, y - 0.29, x + rx, y); g.quadraticCurveTo(x, y + 0.05, x - rx, y); g.fill();
+      g.strokeStyle = C.ink; g.lineWidth = 0.08; g.beginPath(); g.moveTo(x - rx - 0.01, y - 0.01); g.quadraticCurveTo(x, y + 0.05, x + rx + 0.01, y - 0.01); g.stroke();
+      if (p.look.lashes) { g.lineWidth = 0.055; g.beginPath(); g.moveTo(x + s * rx, y); g.lineTo(x + s * (rx + 0.1), y + 0.07); g.stroke(); }
+    } else if (shut > 0.5) { /* paupières baissées, ou yeux qui rient */
       g.strokeStyle = C.ink; g.lineWidth = fine ? 0.085 : 0.12; g.beginPath();
       if (F.joy > 0.5) { g.moveTo(x - 0.17 * near, ey + 0.05); g.quadraticCurveTo(x, ey - 0.2, x + 0.17 * near, ey + 0.05); } else { g.moveTo(x - 0.17 * near, ey - 0.02); g.quadraticCurveTo(x, ey + 0.13, x + 0.17 * near, ey - 0.02); }
       g.stroke();
@@ -403,7 +411,7 @@ const CAST = {
   ousmane:   { name: 'Ousmane',   look: { skin: '#8a5534', hair: 'tuque', hairColor: '#1d1420', hat: '#ef4136', band: '#ffe9c4', top: '#f2a71b', wear: 'hood', trim: '#fff3df', glasses: true, side: -1, jaw: 0.62 } },
   adele: { name: 'Adèle', look: { skin: '#f3c39a', hair: 'bob', hairColor: '#231a33', top: '#8d2f5b', wear: 'turtle', lashes: true, side: 1, jaw: 0.52, chin: 1.02 } },
   leandre:   { name: 'Léandre',   look: { skin: '#f6c2a4', hair: 'bun', hairColor: '#a4652f', beard: true, top: '#d2483c', wear: 'plaid', trim: '#ffe9c4', build: 1.14, browW: 0.13, side: 1, w: 0.94, jaw: 0.7 } },
-  nour:      { name: 'Nour',      look: { skin: '#d99a6c', hair: 'hijab', hairColor: '#2f9fb0', brow: '#3a2230', top: '#25366f', lashes: true, side: 1, jaw: 0.56 } },
+  salma:      { name: 'Salma',      look: { skin: '#d99a6c', hair: 'hijab', hairColor: '#2f9fb0', brow: '#3a2230', top: '#25366f', lashes: true, side: 1, jaw: 0.56 } },
 };
 
 /* room.js */
@@ -542,23 +550,23 @@ function stepRoom(dt, t) {
 /* Tout ce qui se lit. La page dit « vous », les gens se disent « tu ».
    Jamais un mot qui suppose le genre de la personne qui joue. */
 const fr = s => s.replace(/'/g, '’').replace(/ ([:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
-const PLACES = ['maelle', 'ousmane', 'adele', 'leandre', 'nour']; // de gauche à droite
-const TOUR = ['ousmane', 'adele', 'leandre', 'maelle', 'nour']; // l'ordre où ils répondent
+const PLACES = ['maelle', 'ousmane', 'adele', 'leandre', 'salma']; // de gauche à droite
+const TOUR = ['ousmane', 'adele', 'leandre', 'maelle', 'salma']; // l'ordre où ils répondent
 
 const M1 = {
   role: 'Vous bluffez.', q: "Le Club d'IA a un projet avec des caribous. Pour faire quoi?", aide: "Choisissez un mensonge.\nLa table décide d'y croire ou non.",
   choix: [
     { dit: 'Traduire leurs cris.', echo: ['Traduire leurs cris?!', 'Des cris de caribou!'], votes: {
       ousmane: [1, "J'arrive de Dakar. Ici, je m'attends à tout."], adele: [0, "J'étudie en droit. T'as des preuves?"], leandre: [1, "Moi, j'y crois. C'est ma première phrase de la soirée."],
-      maelle: [0, 'Je viens de Sept-Îles. Un caribou, ça ne crie presque pas.'], nour: [1, 'Ma grand-mère triche aux cartes. Toi, je te crois.'] } },
+      maelle: [0, 'Je viens de Sept-Îles. Un caribou, ça ne crie presque pas.'], salma: [1, 'Ma grand-mère triche aux cartes. Toi, je te crois.'] } },
     { dit: 'Leur apprendre à éviter les autos.', echo: ['Éviter les autos?!', 'Une école pour caribous!'], votes: {
-      ousmane: [1, "À Dakar, les moutons savent déjà. J'y crois."], adele: [1, "J'étudie en droit. Ça se plaide."], leandre: [1, "J'aime l'idée. C'est ma première phrase de la soirée."],
-      maelle: [1, 'Je viens de Sept-Îles. Enfin!'], nour: [0, 'Ma grand-mère triche aux cartes. Je te vois venir.'] } },
+      ousmane: [1, "À Dakar, les moutons savent déjà. J'y crois."], adele: [1, "J'étudie en droit. Aucune objection."], leandre: [1, "J'aime l'idée. C'est ma première phrase de la soirée."],
+      maelle: [1, 'Je viens de Sept-Îles. Enfin!'], salma: [0, 'Ma grand-mère triche aux cartes. Je te vois venir.'] } },
     { dit: 'Livrer le courrier dans le Nord.', echo: ['Livrer le courrier?!', 'Des caribous facteurs!'], votes: {
       ousmane: [1, "À Dakar, j'aurais dit non. Ici, j'y crois."], adele: [0, "J'étudie en droit. Objection."], leandre: [1, 'Ça explique les délais. Première phrase de ma soirée.'],
-      maelle: [0, "Je viens de Sept-Îles. Mon facteur s'appelle Guy."], nour: [0, 'Ma grand-mère triche aux cartes. Et elle ment mieux.'] } },
+      maelle: [0, "Je viens de Sept-Îles. Mon facteur s'appelle Guy."], salma: [0, 'Ma grand-mère triche aux cartes. Et elle ment mieux.'] } },
   ],
-  vrai: 'Des caribous de la Côte-Nord portent une caméra au cou. Une IA regarde leurs vidéos.',
+  vrai: "Des caribous de la Côte-Nord portent une caméra au cou. Une IA apprend à reconnaître ce qu'ils font.",
   suite: [['maelle', "La Côte-Nord? C'est chez nous!", 'ousmane'], ['ousmane', 'Raconte.', 'maelle']],
 };
 
@@ -567,9 +575,9 @@ const M2 = {
   vrai: 'Jouer au laser tag.', faux: ['Livrer de la poutine.', 'Réveiller ceux qui dorment en classe.'],
   bon: 'Bien vu.', rate: 'Raté.', fait: 'Le club lance une compétition de laser tag entre drones.',
   /* la personne qui vous a eu, ou celle que vous n'avez pas crue */
-  gagne: { maelle: 'Sept-Îles : 1. Toi : 0.', ousmane: 'Dakar : 1. Toi : 0.', adele: 'Affaire classée.', nour: 'Ma grand-mère va être fière.' },
-  perd: { maelle: 'Ça paraissait tant que ça?', ousmane: 'Ça paraissait tant que ça?', adele: 'Je plaide coupable.', nour: 'Ne dis rien à ma grand-mère.' },
-  suite: [['nour', 'Ma grand-mère battrait les drones.', 'adele'], ['adele', 'Présente-la-moi.', 'nour']],
+  gagne: { maelle: 'Sept-Îles : 1. Toi : 0.', ousmane: 'Dakar : 1. Toi : 0.', adele: 'Affaire classée.', salma: 'Ma grand-mère va être fière.' },
+  perd: { maelle: 'Ça paraissait tant que ça?', ousmane: 'Ça paraissait tant que ça?', adele: 'Je plaide coupable.', salma: 'Ne dis rien à ma grand-mère.' },
+  suite: [['salma', 'Ma grand-mère battrait les drones.', 'adele'], ['adele', 'Présente-la-moi.', 'salma']],
 };
 
 const M3 = {
@@ -582,7 +590,7 @@ const M3 = {
   /* qui a cru le mensonge ne croit plus la vérité ; qui ne l'a pas cru la croit. Léandre, lui, juge les mots choisis. */
   votes: {
     ousmane: ['Ah non. Pas deux fois.'], adele: ['Récidive.', "Cette fois, j'accepte ton témoignage."],
-    maelle: ["J'ai appelé ma mère pour les caribous. Non.", "Ça, ça ne s'invente pas. J'y crois."], nour: ["Ma grand-mère non plus, je ne la crois qu'une fois.", "Tu rougis quand tu mens. Là, non. J'y crois."],
+    maelle: ["J'ai appelé ma mère pour les caribous. Non.", "Ça, ça ne s'invente pas. J'y crois."], salma: ["Ma grand-mère non plus, je ne la crois qu'une fois.", "Tu rougis quand tu mens. Là, non. J'y crois."],
   },
   vrai: "Un oiseau virtuel, piloté par les ondes du cerveau. C'était vrai.",
   suite: [['leandre', "Troisième phrase : on s'inscrit ensemble?", 'adele']],
@@ -663,7 +671,7 @@ const COCHE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke
 function telephone(o) {
   const avant = tel.getBoundingClientRect().top; ecran.className = 'g-' + (o.genre || 'rien'); ecran.replaceChildren();
   if (o.role) { const r = noeud('p', 'role'); if (o.masque) r.append(masque()); r.append(fr(o.role)); ecran.append(r); }
-  if (o.q) ecran.append(noeud('p', 'q', o.q)); if (o.aide) ecran.append(noeud('p', 'aide', o.aide));
+  if (o.q) ecran.append(noeud('p', 'q', o.q)); if (o.aide) ecran.append(noeud('p', o.choix ? 'aide' : 'aide seul', o.aide));
   if (o.votes) { const v = noeud('div', 'votes'); v.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 5; i++) v.append(noeud('i')); ecran.append(v); o.votes.forEach((x, i) => cocher(i, x)); }
   if (o.choix) { const c = noeud('div', 'choix'); o.choix.forEach((t, i) => { const b = noeud('button', '', t); b.type = 'button'; b.onclick = () => { if (clic) { const f = clic; clic = null; f({ i, de: b.getBoundingClientRect() }); } }; c.append(b); }); ecran.append(c); if (clavier) c.firstChild.focus({ preventScroll: true }); }
   ecran.classList.add('change'); tel.getAnimations().forEach(a => a.cancel()); telTop = cote ? H : H - tel.offsetHeight;
@@ -729,13 +737,13 @@ async function jouer() {
   telephone({ genre: 'faux', masque: 1, role: 'Qui vous croit?', votes: [] }); moi(mensonge.dit, 'faux', r.de); regardez(); await wait(1750);
   let v = await tour(k => { cru[k] = mensonge.votes[k][0]; return mensonge.votes[k]; }); const n1 = v.filter(Boolean).length;
   telephone({ genre: 'faux', masque: 1, role: vousCroient(n1), votes: v }); tous('smile', p => lookAt(p, null)); await wait(1700);
-  taire(); telephone({ genre: 'vrai', role: 'La vérité', q: M1.vrai }); tous('gasp', p => lookAt(p, null)); await wait(1150);
-  tous(p => (p.vote > 0 ? 'laugh' : 'proud')); lookAt(P.ousmane, P.maelle); lookAt(P.leandre, P.nour); await wait(LIRE(M1.vrai) - 1000);
+  taire(); cinq.forEach(p => (p.voteFin = T)); telephone({ genre: 'vrai', role: 'La vérité', q: M1.vrai }); tous('gasp', p => lookAt(p, null)); await wait(1150);
+  tous(p => (p.vote > 0 ? 'laugh' : 'proud')); lookAt(P.ousmane, P.maelle); lookAt(P.leandre, P.salma); await wait(LIRE(M1.vrai) - 1000);
   allumer(3); await suite(M1.suite);
 
   /* 2. ils mentent */
   taire(); cinq.forEach(p => (p.vote = 0)); tous('smile', p => lookAt(p, null)); telephone({ masque: 1, role: M2.role, q: M2.q, aide: M2.aide }); await wait(2500);
-  const trio = [Math.random() < 0.5 ? P.maelle : P.ousmane, P.adele, P.nour]; let h; do h = Math.random() * 3 | 0; while (h === dernier); dernier = h;
+  const trio = [Math.random() < 0.5 ? P.maelle : P.ousmane, P.adele, P.salma]; let h; do h = Math.random() * 3 | 0; while (h === dernier); dernier = h;
   const faux = melange(M2.faux), dits = trio.map((p, i) => (i === h ? M2.vrai : faux.pop())), bs = [];
   for (let i = 0; i < 3; i++) { const p = trio[i]; pose(p, i === h ? 'honest' : 'liar'); lookAt(p, null); if (i !== h) { menteurs.push(p); p.sweatTo = 0.7; p.tic = 0.3; } bs.push(bulle(p, dits[i], { tag: 'button', col: i + 1 })); await wait(900 + dits[i].length * 26); }
   const c = await new Promise(ok => { devine = { trio, ok }; bs.forEach((b, i) => { b.el.classList.add('pret'); b.el.onclick = () => choisir(i); }); if (clavier) bs[0].el.focus({ preventScroll: true }); const d = devine; apres(9000, () => { if (devine === d) menteurs.forEach(p => { p.sweatTo = 1; p.disguiseTo = 0.45; }); }); });
@@ -751,7 +759,7 @@ async function jouer() {
   room.auto = false; const vrai = M3.choix[r.i]; telephone({ genre: 'vrai', role: 'Qui vous croit?', votes: [] }); moi(vrai.dit, 'vrai', r.de); regardez(); await wait(1500);
   v = await tour(k => (k === 'leandre' ? vrai.leandre : [cru[k] ? 0 : 1, M3.votes[k][cru[k] ? 0 : 1]])); const n3 = v.filter(Boolean).length;
   telephone({ genre: 'vrai', role: vousCroient(n3), votes: v }); tous(p => (p.vote > 0 ? 'smile' : 'no'), p => lookAt(p, null)); await wait(1700);
-  taire(); telephone({ genre: 'vrai', role: 'La vérité', q: M3.vrai }); tous(p => (p.vote > 0 ? 'proud' : 'gasp'), p => lookAt(p, null)); await wait(1300); tous(p => (p.vote > 0 ? 'proud' : 'laugh')); await wait(LIRE(M3.vrai) - 1200);
+  taire(); cinq.forEach(p => (p.voteFin = T)); telephone({ genre: 'vrai', role: 'La vérité', q: M3.vrai }); tous(p => (p.vote > 0 ? 'proud' : 'gasp'), p => lookAt(p, null)); await wait(1300); tous(p => (p.vote > 0 ? 'proud' : 'laugh')); await wait(LIRE(M3.vrai) - 1200);
   cinq.forEach(p => (p.vote = 0)); await suite(M3.suite);
 
   /* la salle : on recule, et tout le monde se parle */
@@ -792,9 +800,11 @@ function faireParler(p) {
   const x = replique(), a = boite(p, x); room.bubbles = room.bubbles.filter(b => b.p !== p && !touche(a, boite(b.p, b.x))); room.bubbles.push({ p, t: T, d: 2.2, x });
   for (const q of room.people) if (q.table === p.table) { pose(q, q === p ? 'yes' : 'laugh'); lookAt(q, q === p ? null : p); q.next = 1.6 + Math.random(); } p.to.hand = 1;
 }
+/* qui y croit, au-dessus de chaque tête ; ça s'efface quand la vérité sort */
 function badges() {
   for (const p of cinq) if (p.vote && etat === 'table') {
-    const u = clamp((T - p.voteT) / 0.24), r = Math.max(12, p.sr * 0.4) * (doux ? 1 : u + Math.sin(u * Math.PI) * 0.35), x = Math.min(p.sx + p.sr * 1.05, region().w - r * 1.25), y = p.sy - p.sr * 0.92, oui = p.vote > 0;
+    const u = clamp((T - p.voteT) / 0.24), f = p.voteFin > p.voteT ? 1 - clamp((T - p.voteFin) / 0.18) : 1; if (!f) continue;
+    const r = Math.max(12, p.sr * 0.4) * (doux ? 1 : u + Math.sin(u * Math.PI) * 0.35) * f, x = Math.min(p.sx + p.sr * 1.05, region().w - r * 1.25), y = p.sy - p.sr * 0.92, oui = p.vote > 0;
     g.fillStyle = oui ? '#fff' : '#1c1126'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = r * 0.13; g.strokeStyle = oui ? '#1c1126' : '#fff'; g.stroke(); g.lineWidth = r * 0.26; g.lineCap = g.lineJoin = 'round'; g.beginPath();
     if (oui) { g.moveTo(x - r * 0.42, y + r * 0.05); g.lineTo(x - r * 0.1, y + r * 0.38); g.lineTo(x + r * 0.45, y - r * 0.34); } else { g.moveTo(x - r * 0.34, y - r * 0.34); g.lineTo(x + r * 0.34, y + r * 0.34); g.moveTo(x + r * 0.34, y - r * 0.34); g.lineTo(x - r * 0.34, y + r * 0.34); } g.stroke();
   }

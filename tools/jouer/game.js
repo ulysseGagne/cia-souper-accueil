@@ -64,7 +64,7 @@ const COCHE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke
 function telephone(o) {
   const avant = tel.getBoundingClientRect().top; ecran.className = 'g-' + (o.genre || 'rien'); ecran.replaceChildren();
   if (o.role) { const r = noeud('p', 'role'); if (o.masque) r.append(masque()); r.append(fr(o.role)); ecran.append(r); }
-  if (o.q) ecran.append(noeud('p', 'q', o.q)); if (o.aide) ecran.append(noeud('p', 'aide', o.aide));
+  if (o.q) ecran.append(noeud('p', 'q', o.q)); if (o.aide) ecran.append(noeud('p', o.choix ? 'aide' : 'aide seul', o.aide));
   if (o.votes) { const v = noeud('div', 'votes'); v.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 5; i++) v.append(noeud('i')); ecran.append(v); o.votes.forEach((x, i) => cocher(i, x)); }
   if (o.choix) { const c = noeud('div', 'choix'); o.choix.forEach((t, i) => { const b = noeud('button', '', t); b.type = 'button'; b.onclick = () => { if (clic) { const f = clic; clic = null; f({ i, de: b.getBoundingClientRect() }); } }; c.append(b); }); ecran.append(c); if (clavier) c.firstChild.focus({ preventScroll: true }); }
   ecran.classList.add('change'); tel.getAnimations().forEach(a => a.cancel()); telTop = cote ? H : H - tel.offsetHeight;
@@ -130,13 +130,13 @@ async function jouer() {
   telephone({ genre: 'faux', masque: 1, role: 'Qui vous croit?', votes: [] }); moi(mensonge.dit, 'faux', r.de); regardez(); await wait(1750);
   let v = await tour(k => { cru[k] = mensonge.votes[k][0]; return mensonge.votes[k]; }); const n1 = v.filter(Boolean).length;
   telephone({ genre: 'faux', masque: 1, role: vousCroient(n1), votes: v }); tous('smile', p => lookAt(p, null)); await wait(1700);
-  taire(); telephone({ genre: 'vrai', role: 'La vérité', q: M1.vrai }); tous('gasp', p => lookAt(p, null)); await wait(1150);
-  tous(p => (p.vote > 0 ? 'laugh' : 'proud')); lookAt(P.ousmane, P.maelle); lookAt(P.leandre, P.nour); await wait(LIRE(M1.vrai) - 1000);
+  taire(); cinq.forEach(p => (p.voteFin = T)); telephone({ genre: 'vrai', role: 'La vérité', q: M1.vrai }); tous('gasp', p => lookAt(p, null)); await wait(1150);
+  tous(p => (p.vote > 0 ? 'laugh' : 'proud')); lookAt(P.ousmane, P.maelle); lookAt(P.leandre, P.salma); await wait(LIRE(M1.vrai) - 1000);
   allumer(3); await suite(M1.suite);
 
   /* 2. ils mentent */
   taire(); cinq.forEach(p => (p.vote = 0)); tous('smile', p => lookAt(p, null)); telephone({ masque: 1, role: M2.role, q: M2.q, aide: M2.aide }); await wait(2500);
-  const trio = [Math.random() < 0.5 ? P.maelle : P.ousmane, P.adele, P.nour]; let h; do h = Math.random() * 3 | 0; while (h === dernier); dernier = h;
+  const trio = [Math.random() < 0.5 ? P.maelle : P.ousmane, P.adele, P.salma]; let h; do h = Math.random() * 3 | 0; while (h === dernier); dernier = h;
   const faux = melange(M2.faux), dits = trio.map((p, i) => (i === h ? M2.vrai : faux.pop())), bs = [];
   for (let i = 0; i < 3; i++) { const p = trio[i]; pose(p, i === h ? 'honest' : 'liar'); lookAt(p, null); if (i !== h) { menteurs.push(p); p.sweatTo = 0.7; p.tic = 0.3; } bs.push(bulle(p, dits[i], { tag: 'button', col: i + 1 })); await wait(900 + dits[i].length * 26); }
   const c = await new Promise(ok => { devine = { trio, ok }; bs.forEach((b, i) => { b.el.classList.add('pret'); b.el.onclick = () => choisir(i); }); if (clavier) bs[0].el.focus({ preventScroll: true }); const d = devine; apres(9000, () => { if (devine === d) menteurs.forEach(p => { p.sweatTo = 1; p.disguiseTo = 0.45; }); }); });
@@ -152,7 +152,7 @@ async function jouer() {
   room.auto = false; const vrai = M3.choix[r.i]; telephone({ genre: 'vrai', role: 'Qui vous croit?', votes: [] }); moi(vrai.dit, 'vrai', r.de); regardez(); await wait(1500);
   v = await tour(k => (k === 'leandre' ? vrai.leandre : [cru[k] ? 0 : 1, M3.votes[k][cru[k] ? 0 : 1]])); const n3 = v.filter(Boolean).length;
   telephone({ genre: 'vrai', role: vousCroient(n3), votes: v }); tous(p => (p.vote > 0 ? 'smile' : 'no'), p => lookAt(p, null)); await wait(1700);
-  taire(); telephone({ genre: 'vrai', role: 'La vérité', q: M3.vrai }); tous(p => (p.vote > 0 ? 'proud' : 'gasp'), p => lookAt(p, null)); await wait(1300); tous(p => (p.vote > 0 ? 'proud' : 'laugh')); await wait(LIRE(M3.vrai) - 1200);
+  taire(); cinq.forEach(p => (p.voteFin = T)); telephone({ genre: 'vrai', role: 'La vérité', q: M3.vrai }); tous(p => (p.vote > 0 ? 'proud' : 'gasp'), p => lookAt(p, null)); await wait(1300); tous(p => (p.vote > 0 ? 'proud' : 'laugh')); await wait(LIRE(M3.vrai) - 1200);
   cinq.forEach(p => (p.vote = 0)); await suite(M3.suite);
 
   /* la salle : on recule, et tout le monde se parle */
@@ -193,9 +193,11 @@ function faireParler(p) {
   const x = replique(), a = boite(p, x); room.bubbles = room.bubbles.filter(b => b.p !== p && !touche(a, boite(b.p, b.x))); room.bubbles.push({ p, t: T, d: 2.2, x });
   for (const q of room.people) if (q.table === p.table) { pose(q, q === p ? 'yes' : 'laugh'); lookAt(q, q === p ? null : p); q.next = 1.6 + Math.random(); } p.to.hand = 1;
 }
+/* qui y croit, au-dessus de chaque tête ; ça s'efface quand la vérité sort */
 function badges() {
   for (const p of cinq) if (p.vote && etat === 'table') {
-    const u = clamp((T - p.voteT) / 0.24), r = Math.max(12, p.sr * 0.4) * (doux ? 1 : u + Math.sin(u * Math.PI) * 0.35), x = Math.min(p.sx + p.sr * 1.05, region().w - r * 1.25), y = p.sy - p.sr * 0.92, oui = p.vote > 0;
+    const u = clamp((T - p.voteT) / 0.24), f = p.voteFin > p.voteT ? 1 - clamp((T - p.voteFin) / 0.18) : 1; if (!f) continue;
+    const r = Math.max(12, p.sr * 0.4) * (doux ? 1 : u + Math.sin(u * Math.PI) * 0.35) * f, x = Math.min(p.sx + p.sr * 1.05, region().w - r * 1.25), y = p.sy - p.sr * 0.92, oui = p.vote > 0;
     g.fillStyle = oui ? '#fff' : '#1c1126'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = r * 0.13; g.strokeStyle = oui ? '#1c1126' : '#fff'; g.stroke(); g.lineWidth = r * 0.26; g.lineCap = g.lineJoin = 'round'; g.beginPath();
     if (oui) { g.moveTo(x - r * 0.42, y + r * 0.05); g.lineTo(x - r * 0.1, y + r * 0.38); g.lineTo(x + r * 0.45, y - r * 0.34); } else { g.moveTo(x - r * 0.34, y - r * 0.34); g.lineTo(x + r * 0.34, y + r * 0.34); g.moveTo(x + r * 0.34, y - r * 0.34); g.lineTo(x - r * 0.34, y + r * 0.34); } g.stroke();
   }

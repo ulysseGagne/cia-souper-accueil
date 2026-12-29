@@ -25,7 +25,7 @@ const FACE = {
   smile: 0, mouth: 0, joy: 0, blush: 0, phone: 0, hand: 0, hop: 0,
 };
 const POSES = {
-  phone:  { pitch: 0.95, open: 0.12, gy: 0.9, smile: -0.12, phone: 1 },
+  phone:  { pitch: 0.95, open: 0.12, gy: 0.9, smile: -0.04, phone: 1 },
   listen: { raise: 0.45, open: 1.1, smile: -0.02 },
   doubt:  { raise: 0.25, cock: 0.95, open: 0.78, smile: -0.18, tilt: 0.1 },
   think:  { raise: -0.5, cock: 0.2, open: 0.56, smile: -0.25, gx: 0.5, gy: -0.5, tilt: -0.05 },
@@ -203,7 +203,14 @@ function face(g, p, C, sx, sy, turn, fine) {
   for (const s of [-1, 1]) {
     const x = sx + s * ex, near = s * F.yaw < 0 ? 1 : 1 - Math.abs(F.yaw) * 0.18, o = clamp(F.open * blink, 0, 1.4);
     const shut = Math.max(F.joy, o < 0.2 ? 1 : 0);
-    if (shut > 0.5) { /* paupières baissées, ou yeux qui rient */
+    if (fine && F.phone > 0.4 && F.joy < 0.5 && F.open < 0.45) { /* le regard baissé vers le téléphone : la paupière à mi-chemin, l'iris dessous */
+      const rx = 0.185 * near, y = ey + 0.03, bas = p.blink ? 0.02 : 0.15;
+      g.save(); g.beginPath(); g.moveTo(x - rx, y); g.quadraticCurveTo(x, y + bas * 2, x + rx, y); g.closePath(); g.clip();
+      g.fillStyle = C.white; g.fillRect(x - 0.2, y - 0.02, 0.4, 0.3); g.fillStyle = C.ink; ell(g, x + F.gx * 0.05 + F.yaw * 0.04, y + 0.05, 0.1, 0.1); g.fill(); g.restore();
+      g.fillStyle = C.skinDark; g.beginPath(); g.moveTo(x - rx, y); g.quadraticCurveTo(x, y - 0.29, x + rx, y); g.quadraticCurveTo(x, y + 0.05, x - rx, y); g.fill();
+      g.strokeStyle = C.ink; g.lineWidth = 0.08; g.beginPath(); g.moveTo(x - rx - 0.01, y - 0.01); g.quadraticCurveTo(x, y + 0.05, x + rx + 0.01, y - 0.01); g.stroke();
+      if (p.look.lashes) { g.lineWidth = 0.055; g.beginPath(); g.moveTo(x + s * rx, y); g.lineTo(x + s * (rx + 0.1), y + 0.07); g.stroke(); }
+    } else if (shut > 0.5) { /* paupières baissées, ou yeux qui rient */
       g.strokeStyle = C.ink; g.lineWidth = fine ? 0.085 : 0.12; g.beginPath();
       if (F.joy > 0.5) { g.moveTo(x - 0.17 * near, ey + 0.05); g.quadraticCurveTo(x, ey - 0.2, x + 0.17 * near, ey + 0.05); } else { g.moveTo(x - 0.17 * near, ey - 0.02); g.quadraticCurveTo(x, ey + 0.13, x + 0.17 * near, ey - 0.02); }
       g.stroke();
