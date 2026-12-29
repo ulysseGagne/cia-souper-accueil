@@ -14,6 +14,9 @@ const med = a => [...a].sort((x, y) => x - y)[a.length >> 1], bilan = { parties:
 /* ce qui est sous le doigt ; elementFromPoint ne répond plus dans un onglet caché */
 const sous = (d, x, y) => [...d.querySelectorAll('button, #fin a'), ...d.querySelectorAll('#fin, #tel')].find(e => { const r = e.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top && y < r.bottom && !e.closest('.cache, .loin'); }) || d.querySelector('#salle');
 
+/* le clavier : aller sur un bouton ne doit rien faire défiler */
+const viser = (w, d, ou) => { for (const x of d.querySelectorAll('button, #fin a')) if (w.getComputedStyle(x).visibility === 'visible') { x.focus(); for (const f of w.regarder()) dire(ou, f); } };
+
 /* ce qui doit rester vrai à chaque pas */
 const REGARDER = `window.regarder = () => {
   bulles.forEach(placer); const f = [], r = region(), t = tel.getBoundingClientRect(), couche = cote, visible = !tel.classList.contains('loin');
@@ -29,6 +32,7 @@ const REGARDER = `window.regarder = () => {
   for (const b of ecran.querySelectorAll('.choix button')) if (b.scrollWidth > b.clientWidth + 1) f.push('choix trop long : ' + b.textContent);
   if (etat === 'debut' && !entete.classList.contains('parti')) { const p = project(0, HEAD_Y + HEAD * 1.4, 0.98); if (p.y < entete.offsetHeight - 26) f.push('têtes sous le titre'); }
   if (attentes.length > 1) f.push('deux attentes à la fois');
+  for (const x of [document.body, ecran, bulles[0] && bulles[0].el.parentNode]) if (x && (x.scrollTop || x.scrollLeft)) { f.push('la page a défilé : ' + (x.id || 'body')); x.scrollTop = x.scrollLeft = 0; }
   return f;
 }; window.ou = () => ({ etat, clic: !!clic && !tropTot(0.5), devine: !!devine && !tropTot(0.35), T, fin: !fin.classList.contains('cache') }); window.avance = presser => { if (presser && !clic && !devine) presse = true; pas(0.05); }`;
 
@@ -38,6 +42,7 @@ async function partie(w, ou, a, b, c, facon) {
   while (pas++ < 9000) {
     w.avance(facon === 'pressée' && pas % 3 === 0 && n); for (let i = 0; i < 6; i++) await null;
     if (performance.now() - souffle > 60) { await souffler(); souffle = performance.now(); }
+    if (pas % 97 === 0) viser(w, d, ou);
     if (pas % 9 === 0) { for (const f of w.regarder()) dire(ou, f); } if (pas % 60 === 0) e('dessiner()');
     if (facon === 'folle' && Math.random() < 0.12) { const x = Math.random() * e('W'), y = Math.random() * e('H'), el = sous(d, x, y); { el.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y })); const bt = el.closest('button'); if (bt && bt.id !== 'rejouer') { if (bt.closest('.choix') && w.ou().clic) n++; bt.click(); bt.click(); } } }
     const q = w.ou();
@@ -52,7 +57,7 @@ async function partie(w, ou, a, b, c, facon) {
       if (votes.length === 2 && dit !== e(`fr(FIN.vous(${votes[0].v}, ${votes[1].v}).join(' '))`)) dire(ou, `la fin dit « ${dit} » après ${votes.map(x => x.v)}`);
       for (let i = 0; i < 90; i++) { e(i % 7 ? 'pas(0.05)' : 'pas(0.05), dessiner()'); if (i % 11 === 0) e('(() => { const o = room.people.filter(p => !p.back); faireParler(o[Math.random() * o.length | 0]); })()'); if (i === 89 && e('room.bubbles.some((a, i) => room.bubbles.some((b, j) => j < i && touche(boite(a.p, a.x), boite(b.p, b.x))))')) dire(ou, 'deux petites bulles se touchent dans la salle'); } /* la salle, et des touchers */
       const F = e('(() => { const r = fin.getBoundingClientRect(), v = project(0, HEAD_Y - 4 * HEAD, room.you.z); return { deborde: fin.scrollHeight > fin.clientHeight + 1, haut: r.top, vous: v.y, x: v.x, gauche: r.left, titre: titre2.offsetHeight }; })()');
-      if (F.deborde) dire(ou, 'la carte de fin défile'); if (F.vous > F.haut && F.x > F.gauche) dire(ou, '« Vous » caché par la carte'); return { t, votes: votes.map(x => x.v) };
+      viser(w, d, ou); if (F.deborde) dire(ou, 'la carte de fin défile'); if (F.vous > F.haut && F.x > F.gauche) dire(ou, '« Vous » caché par la carte'); return { t, votes: votes.map(x => x.v) };
     }
   }
   dire(ou, `partie jamais finie (${facon}, ${e('etat')})`); return null;

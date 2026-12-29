@@ -236,5 +236,7 @@ addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => { if (devine || etat === 'salle') document.body.style.cursor = (devine ? qui(e.clientX, e.clientY) >= 0 : proche(e.clientX, e.clientY)) ? 'pointer' : ''; });
 addEventListener('keydown', e => { clavier = true; if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !e.target.closest('button,a') && !devine) plusVite(); });
 addEventListener('resize', mesurer);
+// Un navigateur d'avant « overflow: clip » peut faire défiler la page vers ce qui est rangé dessous : on la remet en place.
+document.body.addEventListener('scroll', () => { document.body.scrollTop = 0; });
 $('#rejouer').onclick = () => commencer(true);
 mesurer(); commencer(); requestAnimationFrame(t => { av = t; tic(t); }); document.fonts.ready.then(mesurer);
