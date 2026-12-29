@@ -67,6 +67,10 @@ Chaque jeu a son **README** : les règles, et comment en modifier le contenu ([H
 
 Un seul fichier, sans police ni requête externe, ajouté le 27 décembre 2026 à côté des jeux, qui n'ont pas changé. Ce qu'on y dit des projets vient du [site du club](https://cia.ift.ulaval.ca/projects).
 
+[`jouer/`](jouer/) : la soirée en une minute. Une salle où personne ne se parle, un mensonge à choisir, une table qui y croit ou non, et la salle qui se met à parler. **https://ulyssegagne.github.io/cia-souper-accueil/jouer/**
+
+Un seul fichier aussi, sans requête externe, ajouté le 29 décembre 2026. Il est fabriqué : on modifie `tools/jouer/` (les phrases sont dans `words.js`), puis `node tools/jouer/build.mjs` y range les scripts et la police (Shantell Sans, licence SIL Open Font). Avant de publier, `tools/jouer/robot.html`, ouvert sur un serveur local, joue des centaines de parties à toutes les tailles d'écran et compte les fautes. Les gens sont inventés, les projets sont ceux du site du club.
+
 ## 🖥️ Mode présentation (projecteur)
 
 Ajout propre à l'app maîtresse (absent des versions d'origine des jeux). Sur l'ordi du projecteur : ouvrir l'app, **triple-cliquer sur le pied de page** de l'accueil, taper le mot de passe **`cia`**. Les quatre phrases de l'accueil (« Présentation du club », « Trois jeux… », « Rencontres », « Poutine gratuite ») deviennent des **décks de diapos** projetables (logo + mission, QR de l'app, partenaires / responsable / équipe, prochaine activité + QR AWS). En prime :
