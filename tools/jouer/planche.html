@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Planche : une partie, moment par moment</title>
+<style>body{margin:0;background:#777;display:flex;gap:10px;padding:10px;align-items:flex-start;flex-wrap:wrap}iframe{border:0;background:#000;flex:none}</style>
+<body>
+<script>
+/* planche.html?t=390x664&e=0.6&a=1&b=0&c=2&m=0,3,6&sans=1 : la même partie arrêtée à plusieurs moments (essais seulement).
+   a, b, c : les trois choix ; m : les moments voulus, tous si absent ; sans=1 : les mots cachés, pour voir si l'histoire tient sans eux. */
+const u = new URLSearchParams(location.search), [L, H0] = (u.get('t') || '390x664').split('x'), CH = ['a', 'b', 'c'].map((k, i) => +(u.get(k) || [1, 0, 2][i]));
+/* [nom, le combientième téléphone, le combientième bulle depuis, secondes après] */
+const MOMENTS = [['ouverture', 1, 0, 1.6], ['vous mentez', 2, 1, 0.9], ['deux ont répondu', 2, 3, 0.8], ['le compte', 3, 0, 0.9], ['la vérité tombe', 4, 0, 1.6], ['ils se parlent', 4, 1, 1], ['ils mentent', 5, 3, 2.2], ['qui mentait', 6, 0, 1.2], ['le mot de la fin', 6, 1, 0.8], ['vous dites vrai', 7, 0, 1], ['deux ont répondu', 8, 3, 0.8], ['le compte', 9, 0, 0.9], ['la vérité', 10, 0, 1.8], ['la salle', 10, 2, 5.6], ['la fin', 10, 2, 10]];
+const SORT = [0.1, 0.4, 0.8][+(u.get('h') || 1)]; /* h : où est la bonne réponse à la deuxième manche (0, 1, 2), pareil dans tous les cadres */
+const voulus = (u.get('m') || MOMENTS.map((_, i) => i).join()).split(',').map(Number); let restent = voulus.length;
+for (const m of voulus) (async () => {
+  const f = document.createElement('iframe'); f.width = L; f.height = H0; f.title = MOMENTS[m][0]; f.style.zoom = u.get('e') || 0.6; f.src = (u.get('p') || '../../jouer/index.html') + '?' + Date.now(); document.body.append(f); await new Promise(ok => (f.onload = ok));
+  const w = f.contentWindow, d = w.document, [, T1, B1, S] = MOMENTS[m]; await d.fonts.ready;
+  if (u.get('sans')) { const s = d.createElement('style'); s.textContent = '*{color:transparent!important}.votes i.oui{color:#1c1126!important}.votes i.non{color:#fff!important}'; d.head.append(s); w.CanvasRenderingContext2D.prototype.fillText = () => {}; }
+  let t = 1, b = 0, k = 0, fini = 0; const tel0 = w.telephone, bulle0 = w.bulle, la = () => { if (t === T1 && b === B1 && !fini) { w.eval('vitesse = 1'); fini = w.eval('T') + S; } };
+  w.telephone = o => { t++; b = 0; if (t === 5) w.Math.random = () => SORT; tel0(o); la(); }; w.bulle = (...x) => { b++; w.Math.random = Math.random; const r = bulle0(...x); la(); return r; }; w.eval('vitesse = 12'); la();
+  const h = setInterval(() => {
+    if (fini) { if (w.eval('T') >= fini) { clearInterval(h); w.eval('requestAnimationFrame = () => 0; dessiner()'); if (!--restent) document.title = 'Planche : finie'; } return; }
+    const q = w.eval('({ clic: !!clic, devine: !!devine })'); if (q.clic) d.querySelectorAll('.choix button')[k++ ? CH[2] : CH[0]].click(); else if (q.devine) w.eval(`choisir(${CH[1]})`);
+  }, 16);
+})();
+</script></body>

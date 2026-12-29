@@ -27,7 +27,7 @@ header .faits{font-size:clamp(12px,min(3.3vw,2.2vh),15.5px);color:#9eabda}
 header.parti{opacity:0;translate:0 -26px;visibility:hidden;transition:opacity .3s,translate .4s,visibility 0s .4s}
 
 #bulles{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
-.b{position:absolute;left:0;top:0;width:max-content;padding:9px 13px 10px;border-radius:17px;background:#fff;color:var(--encre);font:600 17px/1.2 var(--voix);text-align:center;text-wrap:balance;filter:drop-shadow(0 3px 0 rgba(12,8,40,.28));transform-origin:var(--q,50%) calc(100% + 10px);animation:pop .3s cubic-bezier(.2,1.5,.45,1) both;transition:background .25s}
+.b{position:absolute;left:0;top:0;width:max-content;padding:9px 13px 10px;border-radius:17px;background:#fff;color:var(--encre);font:600 17px/1.2 var(--voix);text-align:center;white-space:pre-line;text-wrap:balance;filter:drop-shadow(0 3px 0 rgba(12,8,40,.28));transform-origin:var(--q,50%) calc(100% + 10px);animation:pop .3s cubic-bezier(.2,1.5,.45,1) both;transition:background .25s}
 .b i{position:absolute;top:calc(100% - 1px);left:calc(var(--q,50%) - 9px);border:9px solid transparent;border-top:12px solid #fff;border-bottom:0;transition:border-color .25s}
 .b.faux{background:var(--faux)}.b.faux i{border-top-color:var(--faux)}
 .b.vrai{background:var(--vrai)}.b.vrai i{border-top-color:var(--vrai)}

@@ -77,13 +77,22 @@ const demande = o => { telephone(o); return new Promise(ok => (clic = ok)); };
 /* ---------- les bulles ---------- */
 const LIRE = s => 580 + s.length * 34;
 function bulle(p, texte, { genre = '', tag = 'div', col = 0 } = {}) {
-  const el = noeud(tag, `b ${genre}${p ? '' : ' moi'}${col ? ' col' : ''}`), b = { el, p, col }; el.append(noeud('span', '', texte), noeud('i')); if (tag === 'button') { el.type = 'button'; el.setAttribute('aria-label', fr(`${p.name} : ${texte}`)); }
+  const el = noeud(tag, `b ${genre}${p ? '' : ' moi'}${col ? ' col' : ''}`), b = { el, p, col, texte: fr(texte) }; el.append(noeud('span', '', texte), noeud('i')); if (tag === 'button') { el.type = 'button'; el.setAttribute('aria-label', fr(`${p.name} : ${texte}`)); }
   zone.append(el); bulles.push(b); taille(b); placer(b);
   if (!col) for (const a of [...bulles]) if (a !== b && a.p && !(a.x + a.w + 6 < b.x || b.x + b.w + 6 < a.x || a.y + a.h + 16 < b.y || b.y + b.h + 16 < a.y)) enlever(a);
   dit.textContent = fr(`${p ? p.name : 'Vous'} : ${texte}`); return b;
 }
 const grandeur = () => (W >= 760 && H >= 640 ? clamp(H / 800, 1, 1.35) : 1), colonne = () => Math.min(262 * grandeur(), (region().w - 32) / 3);
-function taille(b) { b.el.style.maxWidth = (b.col ? colonne() : Math.min((b.p ? 262 : 340) * grandeur(), region().w * (b.p ? 0.66 : 0.86))) + 'px'; b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
+function taille(b) {
+  const s = b.el.style, c = getComputedStyle(b.el), marge = parseFloat(c.paddingLeft) + parseFloat(c.paddingRight) + 1, max = b.col ? colonne() : Math.min((b.p ? 262 : 340) * grandeur(), region().w * (b.p ? 0.66 : 0.86));
+  /* des phrases courtes gardent chacune leur ligne, si toutes y tiennent */
+  g.font = `${c.fontWeight} ${c.fontSize} "Shantell Sans", cursive`; const tient = t => g.measureText(t).width + marge < max, lignes = [];
+  for (const p of b.texte.match(/[^.?!]+[.?!]*/g)) { const d = lignes.length - 1; if (d >= 0 && tient(lignes[d] + p)) lignes[d] += p; else lignes.push(p.trim()); }
+  b.el.firstChild.textContent = lignes.every(tient) ? lignes.join('\n') : b.texte; s.width = ''; s.maxWidth = max + 'px';
+  /* une bulle sur deux lignes n'est pas plus large que son texte (k : elle est en train d'apparaître) */
+  const r = document.createRange(); r.selectNodeContents(b.el.firstChild); const l = [...r.getClientRects()], k = b.el.getBoundingClientRect().width / b.el.offsetWidth || 1;
+  if (l.length) s.width = Math.ceil((Math.max(...l.map(x => x.right)) - Math.min(...l.map(x => x.left))) / k + marge) + 'px'; b.w = b.el.offsetWidth; b.h = b.el.offsetHeight;
+}
 function placer(b) {
   const r = b.p || !cote ? region() : { w: W }; let x = cote ? tel.offsetLeft + tel.offsetWidth / 2 : W / 2, y = (cote ? H - tel.offsetHeight : telTop) - 16, q = x;
   if (b.p) { q = x = b.p.sx; y = b.p.sy - b.p.sr * (b.p.look.hair === 'bun' || b.p.look.hair === 'tuque' ? 1.72 : 1.42) - 10; const e = colonne() / 2 + 8 + b.w / 2; if (b.col === 1) x = Math.min(x, r.w / 2 - e); if (b.col === 3) x = Math.max(x, r.w / 2 + e); }
