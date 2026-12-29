@@ -21,14 +21,17 @@ function sonner() {
 const PRES = { x: 0, y: 1.66, z: -3.15, pitch: 0.05 };
 const region = () => ({ w: W - (cote && etat !== 'salle' ? tel.offsetWidth + 16 : 0) });
 function viser(c, pts) { const s = { ...cam }; Object.assign(cam, { ox: 0, oy: 0, f: 1 }, c); const r = pts.map(p => project(...p)); Object.assign(cam, s); return r; }
+/* ce qui reste à la salle, à la fin : la carte prend le bas, ou la droite si le téléphone est couché */
+function place() { const c = !fin.classList.contains('cache'); return { w: W - (c && cote ? fin.offsetWidth + 16 : 0), haut: titre2.offsetHeight + 12, bas: H - (c && !cote ? fin.offsetHeight + 6 : 0) }; }
 function cible() {
   if (etat === 'salle') {
-    const haut = titre2.offsetHeight + 12, bas = fin.classList.contains('cache') ? H : H - fin.offsetHeight - 6, forme = (bas - haut) / W, u = large() ? clamp((forme - 0.38) / 0.2) : clamp((forme - 0.62) / 0.7), pts = [];
+    const { w, haut, bas } = place(), forme = (bas - haut) / w, u = large() ? clamp((forme - 0.38) / 0.2) : clamp((forme - 0.62) / 0.7), pts = [];
     const c = large() ? { x: 0, y: 6.7 + 2 * u, z: -9.6, pitch: 0.44 + 0.09 * u } : { x: 0, y: 5.7 + 3.7 * u, z: -10 - 0.5 * u, pitch: 0.37 + 0.15 * u };
     for (const t of room.tables) pts.push([t.x - t.rx - 0.5, 1.3, t.z], [t.x + t.rx + 0.5, 1.3, t.z], [t.x, 0.3, t.z - 1.3], [t.x, 1.75, t.z + 1]);
+    pts.push([0, HEAD_Y - 4.7 * HEAD, room.you.z]); /* « Vous », sur le dossier, reste visible */
     const q = viser(c, pts), xs = q.map(p => p.x), ys = q.map(p => p.y), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const f = Math.min((W * (large() ? 1.03 : 1.22 + 0.36 * u)) / (Math.max(...xs) - Math.min(...xs)), (bas - haut) / (y1 - y0));
-    return { ...c, f, ox: W / 2, oy: (haut + bas) / 2 - ((y0 + y1) / 2) * f };
+    const f = Math.min((w * (large() ? 1.03 : 1.22 + 0.36 * u)) / (Math.max(...xs) - Math.min(...xs)), (bas - haut) / (y1 - y0));
+    return { ...c, f, ox: w / 2, oy: (haut + bas) / 2 - ((y0 + y1) / 2) * f };
   }
   const r = region(), n = room.narrow, f = Math.min(r.w * (1.5 - (n - 0.5) * 1.56), H * 1.3), [loin, nappe] = viser({ ...PRES, f }, [[0, HEAD_Y, 0.98], [0, TABLE_Y, -0.3]]);
   const debut = etat === 'debut', vu = !entete.classList.contains('parti'), haut = debut ? (vu ? entete.offsetHeight + 2 : 24) : large() ? 88 : 108, bas = cote ? H : telTop;
@@ -44,7 +47,7 @@ function camera(dt) {
 function mesurer() {
   W = innerWidth; H = innerHeight; cote = W > H * 1.25 && H < 520; document.body.classList.toggle('cote', cote); document.body.classList.toggle('grand', W >= 760 && H >= 640); document.body.style.setProperty('--cote', cote ? '342px' : '0px');
   D = Math.max(1, Math.min(devicePixelRatio || 1, 2) * qualite); cv.width = Math.round(W * D); cv.height = Math.round(H * D); view = { w: W, h: H };
-  const n = Math.round(clamp(region().w / 900, 0.5, 1) * 20) / 20;
+  const n = Math.round(clamp(Math.min(region().w / 900, W / H / 1.05), 0.5, 1) * 20) / 20; /* écran étroit ou tout en hauteur : la table se resserre */
   if (n !== room.narrow || !room.tables.length) { const servi = room.tables[0] ? room.tables[0].foodTo : 0; buildRoom(n, cinq); allumer(lues, true); if (servi) room.tables.forEach(t => (t.food = t.foodTo = 1)); }
   telTop = cote ? H : H - tel.offsetHeight; bougeCam(0); bulles.forEach(taille);
 }
@@ -79,10 +82,11 @@ function bulle(p, texte, { genre = '', tag = 'div', col = 0 } = {}) {
   if (!col) for (const a of [...bulles]) if (a !== b && a.p && !(a.x + a.w + 6 < b.x || b.x + b.w + 6 < a.x || a.y + a.h + 16 < b.y || b.y + b.h + 16 < a.y)) enlever(a);
   dit.textContent = fr(`${p ? p.name : 'Vous'} : ${texte}`); return b;
 }
-function taille(b) { const r = region(); b.el.style.maxWidth = (b.col && r.w < 700 ? (r.w - 32) / 3 : Math.min((b.p ? 262 : 340) * (W >= 760 && H >= 640 ? clamp(H / 800, 1, 1.35) : 1), r.w * (b.p ? 0.66 : 0.86))) + 'px'; b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
+const grandeur = () => (W >= 760 && H >= 640 ? clamp(H / 800, 1, 1.35) : 1), colonne = () => Math.min(262 * grandeur(), (region().w - 32) / 3);
+function taille(b) { b.el.style.maxWidth = (b.col ? colonne() : Math.min((b.p ? 262 : 340) * grandeur(), region().w * (b.p ? 0.66 : 0.86))) + 'px'; b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
 function placer(b) {
   const r = b.p || !cote ? region() : { w: W }; let x = cote ? tel.offsetLeft + tel.offsetWidth / 2 : W / 2, y = (cote ? H - tel.offsetHeight : telTop) - 16, q = x;
-  if (b.p) { q = x = b.p.sx; y = b.p.sy - b.p.sr * (b.p.look.hair === 'bun' || b.p.look.hair === 'tuque' ? 1.72 : 1.42) - 10; if (b.col && r.w < 700) x = 8 + ((r.w - 32) / 3 + 8) * (b.col - 0.5); }
+  if (b.p) { q = x = b.p.sx; y = b.p.sy - b.p.sr * (b.p.look.hair === 'bun' || b.p.look.hair === 'tuque' ? 1.72 : 1.42) - 10; const e = colonne() / 2 + 8 + b.w / 2; if (b.col === 1) x = Math.min(x, r.w / 2 - e); if (b.col === 3) x = Math.max(x, r.w / 2 + e); }
   b.x = clamp(x - b.w / 2, 8, r.w - b.w - 8); b.y = Math.max(8, y - b.h); b.el.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`; b.el.style.setProperty('--q', clamp(q - b.x, 22, b.w - 22) + 'px');
 }
 function enlever(b) { bulles = bulles.filter(x => x !== b); b.el.classList.remove('pret'); b.el.classList.add('part'); setTimeout(() => b.el.remove(), 220); }
@@ -144,15 +148,15 @@ async function jouer() {
 
   /* la salle : on recule, et tout le monde se parle */
   taire(); tous('laugh'); etat = 'salle'; room.auto = true; tel.classList.add('loin'); dit.textContent = '';
-  titre2.textContent = `${FIN.quand(T - partiA)}, personne ne se parlait.`; fin.querySelector('.vous').textContent = fr(FIN.vous(n1, n3)); bougeCam(5);
+  titre2.textContent = `${FIN.quand(T - partiA)}, personne ne se parlait.`; fin.querySelector('.vous').replaceChildren(...FIN.vous(n1, n3).flatMap(x => [noeud('span', '', x), ' '])); bougeCam(5);
   for (let i = 8; i <= 15; i++) apres(900 + (i - 8) * 380, () => allumer(i)); [...room.tables].sort((a, b) => a.far - b.far).forEach((t, i) => apres(1500 + i * 260, () => (t.foodTo = 1)));
-  await wait(2100); titre2.classList.add('la'); await wait(3900); fin.classList.remove('cache'); room.bubbles = []; mur = 0.8; bougeCam(0.9); if (clavier) fin.querySelector('.vous').focus({ preventScroll: true });
+  await wait(2100); titre2.classList.add('la'); await wait(3900); fin.classList.remove('cache'); titre2.classList.add('pousse'); room.bubbles = []; mur = 0.8; bougeCam(0.9); if (clavier) fin.querySelector('.vous').focus({ preventScroll: true });
 }
 function choisir(i) { if (devine) { const d = devine; devine = null; d.ok(i); } }
 function commencer(encore) {
   attentes = []; plusTard = []; clic = devine = null; menteurs = []; taire(); room.bubbles = []; room.auto = false; etat = 'debut';
   cinq.forEach(p => { p.lifeTo = p.namedTo = p.disguiseTo = p.sweatTo = p.vote = 0; pose(p, 'phone'); lookAt(p, null, 0); p.to.yaw = p.rest * 0.4; });
-  room.tables.forEach(t => (t.foodTo = 0)); allumer(0); fin.classList.add('cache'); titre2.classList.remove('la'); tel.classList.remove('loin'); jouer(); bougeCam(encore ? 1.6 : 0);
+  room.tables.forEach(t => (t.foodTo = 0)); allumer(0); fin.classList.add('cache'); titre2.classList.remove('la', 'pousse'); tel.classList.remove('loin'); jouer(); bougeCam(encore ? 1.6 : 0);
 }
 
 /* ---------- ce qui bouge tout seul ---------- */
@@ -165,7 +169,7 @@ function vivre(dt) {
   for (const p of menteurs) if ((p.tic -= dt) < 0) { p.tic = 0.45 + Math.random() * 0.9; p.to.gx = Math.random() < 0.72 ? (Math.random() < 0.5 ? -1 : 1) : 0; p.to.gy = Math.random() < 0.4 ? -0.6 : 0.1; p.to.smile = 0.3 + Math.random() * 0.55; }
   room.bubbles = room.bubbles.filter(b => T < b.t + b.d);
   if (etat === 'salle' && (mur -= dt) < 0) {
-    mur = large() ? 0.26 : 0.4; const bas = H - (fin.classList.contains('cache') ? 0 : fin.offsetHeight), haut = titre2.offsetHeight + 34, o = room.people.filter(p => !p.back && p.life > 0.6 && p.sx > 30 && p.sx < W - 30 && p.sy - p.sr * 1.35 > haut && p.sy < bas - 8 && room.bubbles.every(b => Math.hypot((b.p.sx - p.sx) * 0.55, b.p.sy - p.sy) > 42));
+    mur = large() ? 0.26 : 0.4; const { w, haut, bas } = place(), o = room.people.filter(p => !p.back && p.life > 0.6 && p.sx > 30 && p.sx < w - 30 && p.sy - p.sr * 1.35 > haut + 22 && p.sy < bas - 8 && room.bubbles.every(b => Math.hypot((b.p.sx - p.sx) * 0.55, b.p.sy - p.sy) > 42));
     if (o.length && room.bubbles.length < (large() ? 9 : 5)) { const p = o[Math.random() * o.length | 0]; p.to.hand = Math.random() < 0.4 ? 1 : 0; room.bubbles.push({ p, t: T, d: 1.7 + Math.random() * 0.9, x: replique() }); }
   }
 }

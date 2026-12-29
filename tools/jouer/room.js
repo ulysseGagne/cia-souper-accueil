@@ -105,7 +105,7 @@ function drawRoom(g, t) {
   for (const { T, p, d } of items) {
     if (d < 0.9) continue; if (T) { drawTable(g, T); continue; }
     const q = project(p.x, HEAD_Y, p.z), Rr = HEAD * q.k * p.size; p.sx = q.x; p.sy = q.y; p.sr = Rr; if (q.x < -Rr * 2.5 || q.x > w + Rr * 2.5 || q.y > h + Rr * 2) continue;
-    if (p.rest && Rr > 7) { const ch = css(mix([13, 18, 50], [150, 70, 34], p.table.life)); g.fillStyle = ch; g.beginPath(); g.roundRect(q.x - Rr * 1.3, q.y + Rr * 4.1, Rr * 2.6, Rr * 0.5, Rr * 0.2); g.rect(q.x - Rr * 1.05, q.y + Rr * 4.4, Rr * 0.22, Rr * 1.5); g.rect(q.x + Rr * 0.83, q.y + Rr * 4.4, Rr * 0.22, Rr * 1.5); g.fill(); }
+    if (p.rest && Rr > 7) { const ch = css(mix([27, 35, 88], [150, 70, 34], p.table.life)); g.fillStyle = ch; g.beginPath(); g.roundRect(q.x - Rr * 1.3, q.y + Rr * 4.1, Rr * 2.6, Rr * 0.5, Rr * 0.2); g.rect(q.x - Rr * 1.05, q.y + Rr * 4.4, Rr * 0.22, Rr * 1.5); g.rect(q.x + Rr * 0.83, q.y + Rr * 4.4, Rr * 0.22, Rr * 1.5); g.fill(); }
     if (p === room.you) g.globalAlpha = p.show; drawPerson(g, p, q.x, q.y, Rr, { back: p.back }); g.globalAlpha = 1;
     if (p.back && Rr > 5) { const b = Rr; g.fillStyle = css(mix([13, 18, 50], [150, 70, 34], p.table.life), p === room.you ? p.show : 1); g.beginPath(); g.roundRect(q.x - b * 1.15, q.y + b * 2.35, b * 2.3, b * 2.2, b * 0.35); g.fill();
       if (p === room.you) { g.fillStyle = `rgba(255,255,255,${p.show})`; g.font = `800 ${b * 0.92}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Vous', q.x, q.y + b * 3.42); } }

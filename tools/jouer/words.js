@@ -52,5 +52,5 @@ const NB = ['aucune', 'une seule', 'deux', 'trois', 'quatre', 'cinq'];
 const vousCroient = n => ['Personne ne vous croit.', 'Une seule personne vous croit.', 'Deux sur cinq vous croient.', 'Trois sur cinq vous croient.', 'Quatre sur cinq vous croient.', 'Toute la table vous croit.'][n];
 const FIN = {
   quand: s => s < 100 ? 'Il y a une minute' : s < 160 ? 'Il y a deux minutes' : s < 400 ? 'Il y a quelques minutes' : 'Au début',
-  vous: (n, m) => `Votre mensonge a convaincu ${NB[n]} ${n > 1 ? 'personnes' : 'personne'}. La vérité, ${NB[m]}${n === m ? ' aussi' : ''}.`,
+  vous: (n, m) => [`Votre mensonge a convaincu ${NB[n]} ${n > 1 ? 'personnes' : 'personne'}.`, `La vérité, ${NB[m]}${n === m ? ' aussi' : ''}.`],
 };
