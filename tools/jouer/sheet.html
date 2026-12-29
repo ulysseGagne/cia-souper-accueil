@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Les visages</title>
+<style>@font-face{font-family:"Shantell Sans";src:url(font/shantell-sans-latin.woff2);font-weight:300 800}body{margin:0;background:#0b102e}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="people.js"></script><script src="cast.js"></script><script>
+const P = ['phone:0', 'listen:0', 'yes:1', 'no:1', 'laugh:1', 'gasp:1', 'liar:1', 'doubt:.5'], who = Object.values(CAST), c = document.getElementById('c'), g = c.getContext('2d');
+const W = 1440, H = 830, D = devicePixelRatio; c.width = W * D; c.height = H * D; c.style.width = W + 'px'; g.scale(D, D);
+document.fonts.load('700 20px "Shantell Sans"').then(() => {
+  who.forEach((w, r) => P.forEach((s, i) => {
+    const [n, l] = s.split(':'), p = makePerson(w.name, w.look, +l), cw = W / P.length, ch = H / 5; pose(p, n); if (n === 'no' || n === 'liar') p.to.yaw = i % 2 ? 0.55 : -0.6; if (n === 'liar') { p.sweat = 0.5; p.to.gx = 0.9; }
+    p.face = { ...p.to }; p.named = +l === 1 ? 1 : 0; if (n === 'laugh') p.disguise = r % 2 ? 1 : 0; if (n === 'gasp') p.face.hand = 1;
+    g.save(); g.beginPath(); g.rect(i * cw, r * ch, cw, ch); g.clip(); g.fillStyle = +l === 1 ? '#ffb84d' : +l ? '#4a3f63' : '#10173f'; g.fillRect(i * cw, r * ch, cw, ch); drawPerson(g, p, i * cw + cw / 2, r * ch + 62, 37); g.restore();
+  }));
+});
+</script>
